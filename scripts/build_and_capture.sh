@@ -49,10 +49,11 @@ timeout 15s qemu-system-aarch64 \
   -smp 4 \
   -m 2048 \
   -net none \
-  -display none \
+  -nographic \
   -monitor none \
-  -chardev stdio,id=char0,logfile=logs/serial.log,signal=off \
-  -serial chardev:char0 \
+  -serial file:logs/serial.log \
   -kernel build/ros_e01.elf
 
+echo "--- Captured logs/serial.log ---"
+cat logs/serial.log
 echo "Done! Serial log saved to: logs/serial.log"

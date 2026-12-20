@@ -30,7 +30,7 @@ To guarantee identical builds across Windows, Linux, and macOS developer machine
 | **QEMU Emulator** | `qemu-system-aarch64` (package: `qemu-system-arm`) | Exact version recorded automatically in `logs/versions.txt` |
 | **QEMU Machine** | `-machine virt,gic-version=3 -cpu cortex-a72 -smp 4 -m 2048` | Generic ARMv8-A `virt` board with GICv3 & PL011 UART0 (`0x09000000`) |
 | **Kernel Load Address** | `0x40200000` (defined in [src/link.ld](file:///c:/Users/sukun/Desktop/Documentation/E01_ARM64_Lab/src/link.ld)) | QEMU `virt` RAM starts at `0x40000000` (DTB at `0x40000000`) |
-| **Serial Console** | PL011 UART0 @ `0x09000000` | Captured via `-chardev stdio,id=char0,logfile=logs/serial.log,signal=off -serial chardev:char0` |
+| **Serial Console** | PL011 UART0 @ `0x09000000` | Captured via `-nographic -monitor none -serial file:logs/serial.log` |
 | **Clean Exit Mechanism** | PSCI `SYSTEM_OFF` (`0x84000008` via `hvc #0`) | Ensures automated serial capture exits cleanly without hanging |
 | **Repository Revision** | Git commit SHA (`git rev-parse HEAD`) | Recorded in `logs/versions.txt` once repo is initialized & committed |
 
@@ -106,11 +106,11 @@ E01_ARM64_Lab/
      -smp 4 \
      -m 2048 \
      -net none \
-     -display none \
+     -nographic \
      -monitor none \
-     -chardev stdio,id=char0,logfile=logs/serial.log,signal=off \
-     -serial chardev:char0 \
+     -serial file:logs/serial.log \
      -kernel build/ros_e01.elf
+   cat logs/serial.log
    ```
    *(Or run `./scripts/build_and_capture.sh` to generate both `logs/versions.txt` and `logs/serial.log` automatically.)*
 
