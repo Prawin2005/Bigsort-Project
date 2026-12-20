@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc-aarch64-linux-gnu \
     binutils-aarch64-linux-gnu \
     qemu-system-arm \
+    ipxe-qemu \
     cmake \
     ninja-build \
     make \
