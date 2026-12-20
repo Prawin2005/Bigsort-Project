@@ -1,0 +1,8 @@
+==================================================
+R OS [E01 Baseline] — ARM64 QEMU virt Boot OK
+Project   : Agentic OS (R OS Phase 1 / Layer 5)
+UART0     : PL011 @ 0x09000000
+CurrentEL : 0x0000000000000001
+MPIDR_EL1 : 0x0000000080000000
+Status    : Serial capture verified; issuing PSCI SYSTEM_OFF.
+==================================================

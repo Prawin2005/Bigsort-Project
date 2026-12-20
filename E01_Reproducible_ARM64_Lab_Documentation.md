@@ -4,6 +4,7 @@
 **Project:** Agentic OS (R OS — Phase 1, Layer 5 Microkernel Baseline)  
 **Assignee:** Prawin Lakhman K  
 **Due Date:** 2026-12-21  
+**Status:** **DONE / VERIFIED (2026-12-20)**  
 **Target Reference:** [new.txt](file:///c:/Users/sukun/Desktop/Documentation/new.txt)
 
 ---
@@ -128,31 +129,45 @@ Status    : Serial capture verified; issuing PSCI SYSTEM_OFF.
 
 ---
 
-## 5. Observed Environment Check & Earliest Blocker (2026-12-20)
+## 5. Verified Run Output & Blocker Resolution Log (2026-12-20)
 
-During verification on the local Windows workstation (`c:\Users\sukun\Desktop\Documentation`), live environment probes revealed the following **blocking conditions** preventing local execution of the build and QEMU serial capture:
+### 5.1 Initial Workstation Blocker (Resolved)
+At start of Day 01 (saved in [logs/blocker_report.txt](file:///c:/Users/sukun/Desktop/Documentation/E01_ARM64_Lab/logs/blocker_report.txt)), execution was blocked on Windows host because Docker Desktop Linux Engine was stopped, no WSL Linux distribution was installed, and no host AArch64 cross-compiler/QEMU binaries were present.
 
-| Component Checked | Observed State | Status |
-| :--- | :--- | :--- |
-| `git` | `git version 2.49.0.windows.1` (`C:\Program Files\Git\cmd\git.exe`) | Installed |
-| `c:\Users\sukun\Desktop\Documentation` Git repo | `fatal: not a git repository (or any of the parent directories): .git` | **Blocker (Repo revision not pinned)** |
-| `aarch64-linux-gnu-gcc` / `aarch64-none-elf-gcc` / `clang` / `lld` / `rustc` / `cargo` | `MISSING` on host `PATH` and standard paths | **Blocker (No host AArch64 compiler)** |
-| `cmake` / `ninja` / `make` / `gdb-multiarch` | `MISSING` on host `PATH` | **Blocker (No host build tools)** |
-| `qemu-system-aarch64` | `MISSING` on host `PATH` (`C:\Program Files\qemu` absent) | **Blocker (No host QEMU)** |
-| `wsl -l -v` | Only `docker-desktop` (`Stopped`, WSL 2); no Linux/Ubuntu distro installed | **Blocker (No WSL Linux distro)** |
-| `docker` (`Docker version 29.5.2, build 79eb04c`) | Daemon not running (`failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine`) | **Earliest Actionable Blocker** |
+**Resolution Applied:**
+1. Updated WSL (`3.0.5`) and provisioned **WSL2 `Ubuntu-24.04`**.
+2. Installed `gcc-aarch64-linux-gnu`, `binutils-aarch64-linux-gnu`, `qemu-system-arm`, `cmake`, `ninja-build`, `make`, `gdb-multiarch`, and `git`.
+3. Resolved three real bare-metal bringup issues uncovered during verification:
+   * **PIE dynamic relocations:** Added `-fno-pie -fno-pic` and `-no-pie -static` so Ubuntu 24.04's `aarch64-linux-gnu-gcc` produces a static bare-metal ELF without `.rela.text._start`.
+   * **Missing `efi-virtio.rom` under `--no-install-recommends`:** Added `-net none` to QEMU `virt` launch flags (and `ipxe-qemu` to [Dockerfile](file:///c:/Users/sukun/Desktop/Documentation/E01_ARM64_Lab/Dockerfile)).
+   * **Deterministic serial capture:** Switched from `-chardev stdio,logfile=...` to `-nographic -monitor none -serial file:logs/serial.log`.
 
-### Earliest Blocker Summary
-Execution is blocked at **container/WSL runtime startup**: Docker Desktop's Linux Engine daemon is stopped (`docker-desktop` state: `Stopped`), no Ubuntu WSL distribution is installed, and no native Windows AArch64 compiler or QEMU binary is installed. Full details are saved in [logs/blocker_report.txt](file:///c:/Users/sukun/Desktop/Documentation/E01_ARM64_Lab/logs/blocker_report.txt).
+### 5.2 Verified Toolchain & Revision Manifest ([logs/versions.txt](file:///c:/Users/sukun/Desktop/Documentation/E01_ARM64_Lab/logs/versions.txt))
+```text
+=== R OS E01 Environment & Toolchain Manifest ===
+Timestamp (UTC) : 2026-12-20T08:39:56Z
+Host OS         : Linux DESKTOP-OG0G56C 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Git Revision    : a03346340216b4766c352594cd4102f4b89b56d6
+Git Branch      : master
 
-### How to Unblock in 2 Minutes
-1. **Launch Docker Desktop** on Windows and wait until the engine reports running (green icon).
-2. Run:
-   ```powershell
-   cd c:\Users\sukun\Desktop\Documentation\E01_ARM64_Lab
-   git init
-   git add .
-   git commit -m "E01: reproducible ARM64 QEMU baseline"
-   powershell -ExecutionPolicy Bypass -File .\scripts\run_docker_e01.ps1
-   ```
-3. Attach the generated `logs/versions.txt`, `logs/serial.log`, and `git rev-parse HEAD` output to the E01 benchmark ticket, then change ticket status from **Blocked** to **Done**.
+aarch64-linux-gnu-gcc : 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.2)
+aarch64-linux-gnu-ld  : GNU ld (GNU Binutils for Ubuntu) 2.42
+qemu-system-aarch64   : 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+cmake                 : 3.28.3
+ninja                 : 1.11.1
+gdb-multiarch         : 15.1 (Ubuntu 15.1-1ubuntu1~24.04.1)
+```
+
+### 5.3 Verified Serial Log Capture ([logs/serial.log](file:///c:/Users/sukun/Desktop/Documentation/E01_ARM64_Lab/logs/serial.log))
+```text
+==================================================
+R OS [E01 Baseline] — ARM64 QEMU virt Boot OK
+Project   : Agentic OS (R OS Phase 1 / Layer 5)
+UART0     : PL011 @ 0x09000000
+CurrentEL : 0x0000000000000001
+MPIDR_EL1 : 0x0000000080000000
+Status    : Serial capture verified; issuing PSCI SYSTEM_OFF.
+==================================================
+```
+
+> **Done-When Verification:** Clean build (`build/ros_e01.elf`, `79K`, entry `0x40201000`; `build/ros_e01.bin`, `8.4K`), version manifest, Git commit SHA, and QEMU `virt` serial capture all completed with exit code `0`.
