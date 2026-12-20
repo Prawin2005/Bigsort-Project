@@ -48,7 +48,7 @@ timeout 15s qemu-system-aarch64 \
   -cpu cortex-a72 \
   -smp 4 \
   -m 2048 \
-  -nographic \
+  -display none \
   -monitor none \
   -chardev stdio,id=char0,logfile=logs/serial.log,signal=off \
   -serial chardev:char0 \

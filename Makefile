@@ -2,8 +2,8 @@
 CROSS   ?= aarch64-linux-gnu-
 CC      := $(CROSS)gcc
 OBJCOPY := $(CROSS)objcopy
-CFLAGS  := -ffreestanding -nostdlib -mcpu=cortex-a72 -mgeneral-regs-only -Wall -Wextra -Werror -O2 -g
-LDFLAGS := -nostdlib -T src/link.ld -Wl,-Map=build/ros_e01.map
+CFLAGS  := -ffreestanding -nostdlib -fno-pie -fno-pic -mcpu=cortex-a72 -mgeneral-regs-only -Wall -Wextra -Werror -O2 -g
+LDFLAGS := -nostdlib -no-pie -static -T src/link.ld -Wl,-Map=build/ros_e01.map
 
 .PHONY: all clean
 

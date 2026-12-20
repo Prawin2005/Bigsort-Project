@@ -25,7 +25,7 @@ To guarantee identical builds across Windows, Linux, and macOS developer machine
 | :--- | :--- | :--- |
 | **Execution Environment** | `ubuntu:24.04` (Docker) or WSL2 `Ubuntu-24.04` | Eliminates Windows host toolchain discrepancies |
 | **Target Architecture** | `AArch64` (`ARM64`, little-endian, bare-metal) | Matches Raspberry Pi 5 `Cortex-A76` 64-bit ISA |
-| **Cross-Compiler** | `gcc-aarch64-linux-gnu` + `binutils-aarch64-linux-gnu` | Flags: `-ffreestanding -nostdlib -mcpu=cortex-a72 -mgeneral-regs-only` |
+| **Cross-Compiler** | `gcc-aarch64-linux-gnu` + `binutils-aarch64-linux-gnu` | Flags: `-ffreestanding -nostdlib -fno-pie -fno-pic -mcpu=cortex-a72 -mgeneral-regs-only` (linked `-no-pie -static`) |
 | **Build System** | `cmake` (>= 3.22) + `ninja-build` (fallback: `make`) | Defined in [CMakeLists.txt](file:///c:/Users/sukun/Desktop/Documentation/E01_ARM64_Lab/CMakeLists.txt) and [Makefile](file:///c:/Users/sukun/Desktop/Documentation/E01_ARM64_Lab/Makefile) |
 | **QEMU Emulator** | `qemu-system-aarch64` (package: `qemu-system-arm`) | Exact version recorded automatically in `logs/versions.txt` |
 | **QEMU Machine** | `-machine virt,gic-version=3 -cpu cortex-a72 -smp 4 -m 2048` | Generic ARMv8-A `virt` board with GICv3 & PL011 UART0 (`0x09000000`) |
@@ -105,7 +105,7 @@ E01_ARM64_Lab/
      -cpu cortex-a72 \
      -smp 4 \
      -m 2048 \
-     -nographic \
+     -display none \
      -monitor none \
      -chardev stdio,id=char0,logfile=logs/serial.log,signal=off \
      -serial chardev:char0 \

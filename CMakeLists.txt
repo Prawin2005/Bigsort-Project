@@ -18,6 +18,8 @@ add_executable(ros_e01.elf
 target_compile_options(ros_e01.elf PRIVATE
     -ffreestanding
     -nostdlib
+    -fno-pie
+    -fno-pic
     -mcpu=cortex-a72
     -mgeneral-regs-only
     -Wall
@@ -29,6 +31,8 @@ target_compile_options(ros_e01.elf PRIVATE
 
 target_link_options(ros_e01.elf PRIVATE
     -nostdlib
+    -no-pie
+    -static
     -T "${LINKER_SCRIPT}"
     -Wl,-Map=${CMAKE_BINARY_DIR}/ros_e01.map
 )

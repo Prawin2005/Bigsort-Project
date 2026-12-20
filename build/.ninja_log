@@ -1,0 +1,4 @@
+# ninja log v5
+52	189	1797754912552739700	CMakeFiles/ros_e01.elf.dir/src/boot.S.obj	5e3a3b64ceff04f8
+59	260	1797754912614097900	CMakeFiles/ros_e01.elf.dir/src/main.c.obj	3e6200c0ee3bb2f8
+281	787	1797754913155812000	ros_e01.elf	22c93b0dd42941c4
