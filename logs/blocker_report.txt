@@ -1,0 +1,45 @@
+=== R OS E01 — Earliest Blocker Report ===
+Recorded At (Local) : 2026-12-20T12:29:27+05:30
+Benchmark           : Agentic OS E01 — Custom boot and QEMU baseline
+Workspace           : c:\Users\sukun\Desktop\Documentation
+
+[Observed Host Toolchain Probe]
+- git                  : C:\Program Files\Git\cmd\git.exe (git version 2.49.0.windows.1)
+- cmake                : MISSING
+- ninja                : MISSING
+- make                 : MISSING
+- rustc / cargo        : MISSING
+- rustup               : MISSING
+- clang / lld / ld.lld : MISSING
+- aarch64-linux-gnu-gcc: MISSING
+- aarch64-none-elf-gcc : MISSING
+- qemu-system-aarch64  : MISSING (C:\Program Files\qemu absent)
+- gdb-multiarch        : MISSING
+- C:\msys64            : False
+- %USERPROFILE%\.cargo : False
+
+[Observed Git State Probe]
+- git -C "c:\Users\sukun\Desktop\Documentation" status
+  -> fatal: not a git repository (or any of the parent directories): .git
+
+[Observed WSL & Docker Probe]
+- wsl -l -v
+  -> NAME: docker-desktop | STATE: Stopped | VERSION: 2
+  -> (No Ubuntu or Linux development distribution installed)
+- docker --version
+  -> Docker version 29.5.2, build 79eb04c
+- docker info --format "{{.ServerVersion}}"
+  -> failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine;
+     check if the path is correct and if the daemon is running:
+     open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+
+[Earliest Blocker Conclusion]
+Cannot execute AArch64 cross-compilation or qemu-system-aarch64 serial capture on this host yet because:
+1. Docker Desktop Linux Engine daemon is stopped (npipe unavailable),
+2. No WSL2 Linux distribution (e.g., Ubuntu-24.04) is installed, and
+3. No native Windows AArch64 cross-compiler, CMake/Ninja/Make, or QEMU binaries are installed.
+
+[Resolution Steps]
+1. Start Docker Desktop on Windows (or install WSL2 Ubuntu 24.04 via `wsl --install -d Ubuntu-24.04`).
+2. Initialize Git in `c:\Users\sukun\Desktop\Documentation\E01_ARM64_Lab` (`git init && git add . && git commit -m "E01 baseline"`).
+3. Run `powershell -ExecutionPolicy Bypass -File .\scripts\run_docker_e01.ps1` (Docker) or `./scripts/build_and_capture.sh` (WSL2/Linux) to produce `logs/versions.txt` and `logs/serial.log`.
