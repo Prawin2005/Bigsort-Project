@@ -1,0 +1,84 @@
+# R OS — Day 01: Windows Host Setup, ARM64 Build and QEMU Boot Baseline
+
+**Project:** R OS — Independent Agentic Operating System  
+**Task:** Agentic OS E01 — Custom Boot and QEMU Baseline  
+**Host OS:** Windows 10/11 (64-bit) with native PowerShell + LLVM/Clang + LLD + QEMU  
+**Target:** `aarch64-none-elf` on QEMU `virt` (`cortex-a57`, 1 CPU, 512 MB RAM, PL011 UART0 `@ 0x09000000`)
+
+---
+
+## 1. Prerequisites (Windows Native Toolchain)
+
+Install Git (already present), LLVM (`clang`, `ld.lld`, `llvm-readelf`, `llvm-objdump`), and QEMU (`qemu-system-aarch64`):
+
+```powershell
+# 1. Install LLVM
+winget install --id LLVM.LLVM -e
+
+# 2. Download & install QEMU for Windows from https://www.qemu.org/download/
+#    (or via winget if available: winget install --id SoftwareFreedomConservancy.QEMU -e)
+
+# 3. Refresh PATH if needed in current PowerShell session:
+$env:Path += ";C:\Program Files\LLVM\bin;C:\Program Files\qemu"
+```
+
+Record installed tool versions:
+```powershell
+New-Item -ItemType Directory -Force docs | Out-Null
+clang --version | Out-File docs/tool-versions.txt
+ld.lld --version | Out-File docs/tool-versions.txt -Append
+qemu-system-aarch64 --version | Out-File docs/tool-versions.txt -Append
+git --version | Out-File docs/tool-versions.txt -Append
+```
+
+---
+
+## 2. Build & Verify ELF
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
+
+llvm-readelf -h .\build\ros.elf
+llvm-readelf -S .\build\ros.elf
+llvm-readelf -l .\build\ros.elf
+llvm-objdump -d .\build\ros.elf
+```
+
+---
+
+## 3. Boot in QEMU & Capture Serial Log
+
+Foreground interactive check (press `Ctrl + C` after output appears):
+```powershell
+qemu-system-aarch64 `
+    -machine virt `
+    -cpu cortex-a57 `
+    -smp 1 `
+    -m 512M `
+    -accel tcg `
+    -display none `
+    -monitor none `
+    -serial stdio `
+    -no-reboot `
+    -device loader,file=build/ros.elf,cpu-num=0
+```
+
+Persistent serial capture (`logs/boot-01.serial.log`):
+```powershell
+New-Item -ItemType Directory -Force logs | Out-Null
+qemu-system-aarch64 `
+    -machine virt `
+    -cpu cortex-a57 `
+    -smp 1 `
+    -m 512M `
+    -accel tcg `
+    -display none `
+    -monitor none `
+    -serial file:logs/boot-01.serial.log `
+    -no-reboot `
+    -device loader,file=build/ros.elf,cpu-num=0
+```
+Wait ~2 seconds, stop QEMU (`Ctrl + C` or `Stop-Process -Name qemu-system-aarch64`), then read:
+```powershell
+Get-Content .\logs\boot-01.serial.log
+```
