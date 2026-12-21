@@ -1,0 +1,9 @@
+﻿clang version 23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e)
+Target: x86_64-pc-windows-msvc
+Thread model: posix
+InstalledDir: C:\Program Files\LLVM\bin
+Build config: +alloc:rpmalloc
+LLD 23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e) (compatible with GNU linkers)
+QEMU emulator version 11.2.0 (v11.2.0-12142-g6a538989ad)
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+git version 2.49.0.windows.1

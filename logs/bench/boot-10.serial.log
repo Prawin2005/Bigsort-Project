@@ -1,0 +1,9 @@
+
+====================================
+             R OS BOOT              
+====================================
+[R-OS] ARM64 startup reached
+[R-OS] UART initialized
+[R-OS] Kernel entry reached
+[R-OS] Microkernel initialization started
+[R-OS] Day 01 boot baseline reached

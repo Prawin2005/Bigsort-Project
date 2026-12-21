@@ -1,74 +1,105 @@
 # R OS Day 01 — Execution Checklist & Benchmark Log
 
 **Date:** 2026-12-21  
+**Status:** **PASSED (10/10 Cold Boots Verified)**  
 **Spec Reference:** [new.txt](file:///c:/Users/sukun/Desktop/Documentation/new.txt)
 
 ---
 
-## 1. Current Workstation Environment Status (Verified 2026-12-21)
+## 1. Verified Workstation Environment ([tool-versions.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/tool-versions.txt))
 
-| Tool | Observed Status | Path / Version |
+| Tool | Status | Observed Output / Path |
 | :--- | :--- | :--- |
-| **Git** | Installed | `C:\Program Files\Git\cmd\git.exe` |
-| **Winget** | Installed | `C:\Users\sukun\AppData\Local\Microsoft\WindowsApps\winget.exe` |
-| **LLVM (`clang`, `ld.lld`, `llvm-readelf`, `llvm-objdump`)** | **MISSING (Next step to install)** | `C:\Program Files\LLVM\bin` absent |
-| **QEMU (`qemu-system-aarch64`)** | **MISSING (Next step to install)** | `C:\Program Files\qemu` absent |
-
-**Earliest Pending Step:** Install native Windows LLVM (`LLVM.LLVM`) and QEMU (`qemu-system-aarch64`), record real outputs in `docs/tool-versions.txt`, then run `.\scripts\build.ps1` and QEMU boot capture.
+| **Git** | Verified | `git version 2.49.0.windows.1` (`C:\Program Files\Git\cmd\git.exe`) |
+| **LLVM / Clang** | Verified | `clang version 23.1.7` (`x86_64-pc-windows-msvc`, `C:\Program Files\LLVM\bin\clang.exe`) |
+| **LLD** | Verified | `LLD 23.1.7` (`C:\Program Files\LLVM\bin\ld.lld.exe`) |
+| **LLVM Binary Tools** | Verified | `llvm-objdump.exe`, `llvm-readobj.exe` (`--elf-output-style=GNU`) |
+| **QEMU** | Verified | `QEMU emulator version 11.2.0 (v11.2.0-12142-g6a538989ad)` (`C:\Program Files\qemu\qemu-system-aarch64.exe`) |
 
 ---
 
-## 2. Execution Checklist
+## 2. Debugging Note — Initial Failure & Resolution
+
+Per Section 15 (*Record the first failing step*):
+- **Initial Build Attempt (`0x40080000`):** QEMU `11.2.0` (`-machine virt -device loader,file=build/ros.elf,cpu-num=0`) aborted loading with:
+  `Some ROM regions are overlapping: dtb (0x40000000 - 0x40100000) and build/ros.elf ELF program header segment 0 (0x40080000 - 0x400810f2)`.
+- **Root Cause & Fix:** QEMU `11.2.0` reserves `0x40000000–0x40100000` (1 MiB) for the generated `dtb`. Updated [linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld) base address from `0x40080000` to **`0x40200000`**, cleanly eliminating the overlap.
+
+---
+
+## 3. Execution Checklist
 
 ### Environment
-- [x] Git installed
-- [ ] LLVM/Clang installed
-- [ ] LLD available
-- [ ] QEMU installed
-- [ ] PowerShell can find all required commands
-- [ ] Tool versions recorded (`docs/tool-versions.txt`)
+- [x] Git installed (`2.49.0.windows.1`)
+- [x] LLVM/Clang installed (`23.1.7`)
+- [x] LLD available (`23.1.7`)
+- [x] QEMU installed (`11.2.0`)
+- [x] PowerShell can find all required commands (with `C:\Program Files\LLVM\bin` and `C:\Program Files\qemu`)
+- [x] Tool versions recorded ([tool-versions.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/tool-versions.txt))
 
 ### Source Implementation
 - [x] R OS repository created
 - [x] Directory structure created
-- [x] ARM64 startup assembly written (`boot/entry.S`)
-- [x] UART driver written (`drivers/uart/uart.h`, `drivers/uart/uart.c`)
-- [x] Kernel boot routine written (`kernel/core/boot.c`)
-- [x] ARM64 linker script written (`arch/arm64/linker.ld`)
-- [x] Windows PowerShell build script written (`scripts/build.ps1`)
+- [x] ARM64 startup assembly written ([entry.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/boot/entry.S))
+- [x] UART driver written ([uart.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/drivers/uart/uart.h), [uart.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/drivers/uart/uart.c))
+- [x] Kernel boot routine written ([boot.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/core/boot.c))
+- [x] ARM64 linker script written ([linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld))
+- [x] Windows PowerShell build script written ([build.ps1](file:///c:/Users/sukun/Desktop/Documentation/R-OS/scripts/build.ps1))
 
-### Build and Boot (Pending Tool Installation)
-- [ ] ARM64 object files compiled
-- [ ] ELF image linked (`build/ros.elf`)
-- [ ] ELF architecture verified (`llvm-readelf -h .\build\ros.elf`)
-- [ ] QEMU `virt` machine launched
-- [ ] Kernel entry reached
-- [ ] Serial milestones captured
-- [ ] Serial log saved (`logs/boot-01.serial.log`)
+### Build and Boot
+- [x] ARM64 object files compiled (`entry.o`, `boot.o`, `uart.o`)
+- [x] ELF image linked (`build/ros.elf`)
+- [x] ELF architecture verified (`ELF64`, little-endian, `AArch64`, entry `0x40200000`, `PHDRS` `R E` / `RW`)
+- [x] QEMU `virt` machine launched
+- [x] Kernel entry reached (`ros_boot_main`)
+- [x] Serial milestones captured
+- [x] Serial log saved ([boot-01.serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/boot-01.serial.log))
 
 ### Evidence and Handover
-- [x] Initial Git commit created (`boot`, `kernel`, `drivers`, `arch`, `scripts`, `docs`, `README.md`, `.gitignore`)
-- [ ] Final commit hash saved (`docs/build-revision.txt`)
-- [ ] Tool versions saved (`docs/tool-versions.txt`)
+- [x] Git commit created
+- [x] Commit hash saved ([build-revision.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/build-revision.txt))
+- [x] Tool versions saved ([tool-versions.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/tool-versions.txt))
 - [x] Build command documented
 - [x] QEMU command documented
-- [x] First failure/blocker documented (`LLVM` and `QEMU` not yet installed on Windows host)
+- [x] First failure documented (initial `0x40080000` DTB overlap, fixed to `0x40200000`)
 
 ---
 
-## 3. Cold-Boot Benchmark Policy Table (Up to 10 Attempts)
+## 4. Captured Serial Output ([boot-01.serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/boot-01.serial.log))
 
-> **Rule:** Begin measurements **only after** one verified successful boot and serial log capture.
+```text
+
+====================================
+             R OS BOOT              
+====================================
+[R-OS] ARM64 startup reached
+[R-OS] UART initialized
+[R-OS] Kernel entry reached
+[R-OS] Microkernel initialization started
+[R-OS] Day 01 boot baseline reached
+```
+
+---
+
+## 5. Cold-Boot Benchmark Results (10 Attempts)
+
+> **Measurement Note:** Timings below are **host-observed QEMU launch-to-serial times** (from `Start-Process qemu-system-aarch64` on Windows until `[R-OS] Day 01 boot baseline reached` appeared in the serial log, polled at 25 ms intervals). These measure emulated QEMU startup + guest boot on the host, **not** physical Raspberry Pi 5 hardware boot time.
 
 | Attempt | Boot result | Serial milestone reached | Host-observed time | Failure notes |
-| :---: | :--- | :--- | :--- | :--- |
-| 1 | Pending | Pending | Pending | Pending |
-| 2 | Pending | Pending | Pending | Pending |
-| 3 | Pending | Pending | Pending | Pending |
-| 4 | Pending | Pending | Pending | Pending |
-| 5 | Pending | Pending | Pending | Pending |
-| 6 | Pending | Pending | Pending | Pending |
-| 7 | Pending | Pending | Pending | Pending |
-| 8 | Pending | Pending | Pending | Pending |
-| 9 | Pending | Pending | Pending | Pending |
-| 10 | Pending | Pending | Pending | Pending |
+| :---: | :--- | :--- | :---: | :--- |
+| 1 | Pass | `[R-OS] Day 01 boot baseline reached` | `685.6 ms` | None |
+| 2 | Pass | `[R-OS] Day 01 boot baseline reached` | `976.8 ms` | None |
+| 3 | Pass | `[R-OS] Day 01 boot baseline reached` | `773.8 ms` | None |
+| 4 | Pass | `[R-OS] Day 01 boot baseline reached` | `1057.9 ms` | None |
+| 5 | Pass | `[R-OS] Day 01 boot baseline reached` | `766.7 ms` | None |
+| 6 | Pass | `[R-OS] Day 01 boot baseline reached` | `768.8 ms` | None |
+| 7 | Pass | `[R-OS] Day 01 boot baseline reached` | `748.4 ms` | None |
+| 8 | Pass | `[R-OS] Day 01 boot baseline reached` | `777.5 ms` | None |
+| 9 | Pass | `[R-OS] Day 01 boot baseline reached` | `1063.2 ms` | None |
+| 10 | Pass | `[R-OS] Day 01 boot baseline reached` | `1052.5 ms` | None |
+
+**Observed Summary (10/10 Successful Cold Boots):**
+- **Boot Count:** `10 / 10` passed
+- **Minimum:** `685.6 ms`
+- **Median:** `775.6 ms`
+- **Worst-Case (Max):** `1063.2 ms`

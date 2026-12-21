@@ -12,10 +12,10 @@ PHDRS
 SECTIONS
 {
     /*
-     * QEMU virt RAM starts at 0x40000000.
-     * The initial image is placed above the initial RAM area.
+     * QEMU virt RAM starts at 0x40000000 and reserves 0x40000000-0x40100000 for DTB.
+     * Place the R OS kernel image at 0x40200000 to avoid overlapping the DTB region.
      */
-    . = 0x40080000;
+    . = 0x40200000;
 
     .text : ALIGN(4096)
     {

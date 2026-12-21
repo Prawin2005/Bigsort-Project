@@ -38,11 +38,12 @@ git --version | Out-File docs/tool-versions.txt -Append
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
 
-llvm-readelf -h .\build\ros.elf
-llvm-readelf -S .\build\ros.elf
-llvm-readelf -l .\build\ros.elf
+# On Windows LLVM 23.1.7 (which provides llvm-readobj instead of llvm-readelf):
+llvm-readobj --elf-output-style=GNU -h -S -l .\build\ros.elf
 llvm-objdump -d .\build\ros.elf
 ```
+
+> **Note on Load Address (`0x40200000`):** QEMU `11.2.0` (`-machine virt`) reserves `0x40000000–0x40100000` for its generated DTB. [arch/arm64/linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld) links `R-OS` at `0x40200000` (above the 1 MiB DTB region) to prevent ROM overlap.
 
 ---
 
