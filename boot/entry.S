@@ -1,19 +1,30 @@
 .section .text.boot
 .global _start
+.type _start, %function
 
 _start:
-    // Mask interrupts during early initialization.
+
+    // Step 1: Mask interrupts during early startup.
     msr daifset, #0xf
 
-    // Set the initial stack pointer.
+    // Step 2: Load the initial stack address.
     ldr x0, =__stack_top
+
+    // Step 3: Align the stack to 16 bytes.
+    and x0, x0, #-16
+
+    // Step 4: Initialize the stack pointer.
     mov sp, x0
 
-    // Clear the kernel BSS section.
+    // Step 5: Clear the frame pointer.
+    mov x29, xzr
+
+    // Step 6: Clear the BSS region.
     ldr x0, =__bss_start
     ldr x1, =__bss_end
 
 clear_bss:
+
     cmp x0, x1
     b.hs bss_done
 
@@ -21,9 +32,13 @@ clear_bss:
     b clear_bss
 
 bss_done:
-    // Enter the C-level R OS boot routine.
-    bl ros_boot_main
+
+    // Step 7: Enter the early C boot routine.
+    bl ros_boot_entry_main
 
 halt:
+
     wfe
     b halt
+
+.size _start, . - _start

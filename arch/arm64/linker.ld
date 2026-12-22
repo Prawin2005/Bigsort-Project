@@ -12,10 +12,13 @@ PHDRS
 SECTIONS
 {
     /*
-     * QEMU virt RAM starts at 0x40000000 and reserves 0x40000000-0x40100000 for DTB.
-     * Place the R OS kernel image at 0x40200000 to avoid overlapping the DTB region.
+     * QEMU virt RAM starts at 0x40000000 and QEMU 11.2.0 reserves
+     * 0x40000000-0x40100000 for the generated DTB.
+     * Placed at 0x40200000 to avoid overlapping the DTB ROM region.
      */
     . = 0x40200000;
+
+    __image_start = .;
 
     .text : ALIGN(4096)
     {
@@ -46,12 +49,21 @@ SECTIONS
 
         . = ALIGN(16);
 
-        __stack_bottom = .;
-        . += 0x40000;
-        __stack_top = .;
-
         __bss_end = .;
     } :data
+
+    .stack (NOLOAD) : ALIGN(16)
+    {
+        __stack_bottom = .;
+
+        . += 0x40000;
+
+        . = ALIGN(16);
+
+        __stack_top = .;
+    } :data
+
+    __image_end = .;
 
     /DISCARD/ :
     {

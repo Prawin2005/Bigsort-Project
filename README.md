@@ -40,10 +40,11 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
 
 # On Windows LLVM 23.1.7 (which provides llvm-readobj instead of llvm-readelf):
 llvm-readobj --elf-output-style=GNU -h -S -l .\build\ros.elf
+llvm-nm -n .\build\ros.elf
 llvm-objdump -d .\build\ros.elf
 ```
 
-> **Note on Load Address (`0x40200000`):** QEMU `11.2.0` (`-machine virt`) reserves `0x40000000–0x40100000` for its generated DTB. [arch/arm64/linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld) links `R-OS` at `0x40200000` (above the 1 MiB DTB region) to prevent ROM overlap.
+> **Note on Load Address (`0x40200000`):** QEMU `11.2.0` (`-machine virt`) reserves `0x40000000–0x40100000` for its generated DTB. [arch/arm64/linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld) links `R-OS` at `0x40200000` (above the 1 MiB DTB region) to prevent ROM overlap. See [docs/day02-boot-contract.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day02-boot-contract.md) for full Day 02 memory layout and boot handoff verification.
 
 ---
 
@@ -64,7 +65,7 @@ qemu-system-aarch64 `
     -device loader,file=build/ros.elf,cpu-num=0
 ```
 
-Persistent serial capture (`logs/boot-01.serial.log`):
+Persistent serial capture (`logs/day02-boot.serial.log`):
 ```powershell
 New-Item -ItemType Directory -Force logs | Out-Null
 qemu-system-aarch64 `
@@ -75,11 +76,11 @@ qemu-system-aarch64 `
     -accel tcg `
     -display none `
     -monitor none `
-    -serial file:logs/boot-01.serial.log `
+    -serial file:logs/day02-boot.serial.log `
     -no-reboot `
     -device loader,file=build/ros.elf,cpu-num=0
 ```
 Wait ~2 seconds, stop QEMU (`Ctrl + C` or `Stop-Process -Name qemu-system-aarch64`), then read:
 ```powershell
-Get-Content .\logs\boot-01.serial.log
+Get-Content .\logs\day02-boot.serial.log
 ```

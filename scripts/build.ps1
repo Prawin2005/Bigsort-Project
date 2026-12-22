@@ -12,7 +12,7 @@ New-Item -ItemType Directory -Force build | Out-Null
 $Clang = (Get-Command clang -ErrorAction Stop).Source
 $LLD = (Get-Command ld.lld -ErrorAction Stop).Source
 
-$CommonFlags = @(
+$Flags = @(
     "--target=aarch64-none-elf",
     "-mcpu=cortex-a57",
     "-ffreestanding",
@@ -31,31 +31,50 @@ $CommonFlags = @(
     "drivers/uart"
 )
 
-Write-Host "[BUILD] Compiling ARM64 startup assembly..."
+$Sources = @(
+    @{
+        Source = "boot/entry.S"
+        Output = "build/entry.o"
+    },
+    @{
+        Source = "kernel/core/boot.c"
+        Output = "build/boot.o"
+    },
+    @{
+        Source = "kernel/core/main.c"
+        Output = "build/main.o"
+    },
+    @{
+        Source = "drivers/uart/uart.c"
+        Output = "build/uart.o"
+    }
+)
 
-& $Clang @CommonFlags -c boot/entry.S -o build/entry.o
-if ($LASTEXITCODE -ne 0) { throw "Assembly compilation failed." }
+foreach ($Item in $Sources) {
 
-Write-Host "[BUILD] Compiling R OS boot routine..."
+    Write-Host "[BUILD] $($Item.Source)"
 
-& $Clang @CommonFlags -c kernel/core/boot.c -o build/boot.o
-if ($LASTEXITCODE -ne 0) { throw "Kernel compilation failed." }
+    & $Clang @Flags -c $Item.Source -o $Item.Output
 
-Write-Host "[BUILD] Compiling UART driver..."
+    if ($LASTEXITCODE -ne 0) {
+        throw "Compilation failed: $($Item.Source)"
+    }
+}
 
-& $Clang @CommonFlags -c drivers/uart/uart.c -o build/uart.o
-if ($LASTEXITCODE -ne 0) { throw "UART compilation failed." }
+Write-Host "[LINK] Creating R OS ELF image"
 
-Write-Host "[BUILD] Linking R OS ARM64 ELF image..."
-
-& $LLD -T arch/arm64/linker.ld -nostdlib -static `
+& $LLD `
+    -T arch/arm64/linker.ld `
+    -nostdlib `
+    -static `
     -o build/ros.elf `
     build/entry.o `
     build/boot.o `
+    build/main.o `
     build/uart.o
 
-if ($LASTEXITCODE -ne 0) { throw "Kernel linking failed." }
+if ($LASTEXITCODE -ne 0) {
+    throw "Linking failed"
+}
 
-Write-Host ""
-Write-Host "[SUCCESS] R OS ELF image created:"
-Write-Host "build/ros.elf"
+Write-Host "[SUCCESS] R OS ELF image created"
