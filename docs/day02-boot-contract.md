@@ -101,7 +101,7 @@ qemu-system-aarch64 `
 [R-OS][KERNEL] Kernel startup reached
 [R-OS][KERNEL] ARM64 execution confirmed
 [R-OS][KERNEL] Microkernel initialization checkpoint
-[R-OS][KERNEL] Day 02 handoff successful
+[R-OS][KERNEL] Boot handoff complete; kernel ready
 ```
 
 ### Actual Result & Failure Notes

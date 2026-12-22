@@ -8,7 +8,7 @@ void ros_kernel_main(void)
 
     uart_puts("[R-OS][KERNEL] Microkernel initialization checkpoint\n");
 
-    uart_puts("[R-OS][KERNEL] Day 02 handoff successful\n");
+    uart_puts("[R-OS][KERNEL] Boot handoff complete; kernel ready\n");
 
     while (1) {
         __asm__ volatile("wfe");
