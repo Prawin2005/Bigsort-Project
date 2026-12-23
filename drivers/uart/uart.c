@@ -50,3 +50,38 @@ void uart_puts(const char *str)
         uart_putc(*str++);
     }
 }
+
+void uart_put_hex64(uint64_t value)
+{
+    static const char hex[] = "0123456789ABCDEF";
+    int started = 0;
+
+    uart_puts("0x");
+    for (int shift = 60; shift >= 0; shift -= 4) {
+        unsigned int digit = (unsigned int)((value >> shift) & 0xFU);
+        if (digit != 0U || started || shift == 0) {
+            uart_putc(hex[digit]);
+            started = 1;
+        }
+    }
+}
+
+void uart_put_u64(uint64_t value)
+{
+    char buf[21];
+    int i = 0;
+
+    if (value == 0ULL) {
+        uart_putc('0');
+        return;
+    }
+
+    while (value > 0ULL && i < 20) {
+        buf[i++] = (char)('0' + (value % 10ULL));
+        value /= 10ULL;
+    }
+
+    while (i > 0) {
+        uart_putc(buf[--i]);
+    }
+}

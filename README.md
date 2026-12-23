@@ -65,22 +65,24 @@ qemu-system-aarch64 `
     -device loader,file=build/ros.elf,cpu-num=0
 ```
 
-Persistent serial capture (`logs/day02-boot.serial.log`):
+Persistent serial capture (`logs/day03_serial.log` — GICv2 explicitly pinned for ARM Generic Virtual Timer PPI #27):
 ```powershell
 New-Item -ItemType Directory -Force logs | Out-Null
 qemu-system-aarch64 `
-    -machine virt `
+    -machine virt,gic-version=2 `
     -cpu cortex-a57 `
     -smp 1 `
     -m 512M `
     -accel tcg `
     -display none `
     -monitor none `
-    -serial file:logs/day02-boot.serial.log `
+    -serial file:logs/day03_serial.log `
     -no-reboot `
     -device loader,file=build/ros.elf,cpu-num=0
 ```
-Wait ~2 seconds, stop QEMU (`Ctrl + C` or `Stop-Process -Name qemu-system-aarch64`), then read:
+Wait ~5 seconds (captures 3+ timer ticks and the controlled `brk #0` exception test), stop QEMU (`Ctrl + C` or `Stop-Process -Name qemu-system-aarch64`), then read:
 ```powershell
-Get-Content .\logs\day02-boot.serial.log
+Get-Content .\logs\day03_serial.log
 ```
+
+See [docs/day03-exceptions-timer-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day03-exceptions-timer-report.md) for verified Day 03 results (`VBAR_EL1`, GICv2, timer frequency, PPI #27, and `EC=0x3C` classification).

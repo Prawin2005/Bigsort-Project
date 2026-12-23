@@ -27,38 +27,30 @@ $Flags = @(
     "-Wall",
     "-Wextra",
     "-Werror",
-    "-I",
-    "drivers/uart"
+    "-I", "drivers/uart",
+    "-I", "include"
 )
 
 $Sources = @(
-    @{
-        Source = "boot/entry.S"
-        Output = "build/entry.o"
-    },
-    @{
-        Source = "kernel/core/boot.c"
-        Output = "build/boot.o"
-    },
-    @{
-        Source = "kernel/core/main.c"
-        Output = "build/main.o"
-    },
-    @{
-        Source = "drivers/uart/uart.c"
-        Output = "build/uart.o"
-    }
+    @{ Source = "boot/entry.S";                  Output = "build/entry.o" },
+    @{ Source = "kernel/core/boot.c";            Output = "build/boot.o" },
+    @{ Source = "kernel/core/main.c";            Output = "build/main.o" },
+    @{ Source = "drivers/uart/uart.c";           Output = "build/uart.o" },
+    @{ Source = "kernel/arch/arm64/vectors.S";   Output = "build/vectors.o" },
+    @{ Source = "kernel/arch/arm64/exception.c"; Output = "build/exception.o" },
+    @{ Source = "kernel/arch/arm64/gic.c";       Output = "build/gic.o" },
+    @{ Source = "kernel/arch/arm64/timer.c";     Output = "build/timer.o" },
+    @{ Source = "kernel/arch/arm64/interrupt.c"; Output = "build/interrupt.o" }
 )
 
+$Objects = @()
 foreach ($Item in $Sources) {
-
     Write-Host "[BUILD] $($Item.Source)"
-
     & $Clang @Flags -c $Item.Source -o $Item.Output
-
     if ($LASTEXITCODE -ne 0) {
         throw "Compilation failed: $($Item.Source)"
     }
+    $Objects += $Item.Output
 }
 
 Write-Host "[LINK] Creating R OS ELF image"
@@ -68,10 +60,7 @@ Write-Host "[LINK] Creating R OS ELF image"
     -nostdlib `
     -static `
     -o build/ros.elf `
-    build/entry.o `
-    build/boot.o `
-    build/main.o `
-    build/uart.o
+    @Objects
 
 if ($LASTEXITCODE -ne 0) {
     throw "Linking failed"

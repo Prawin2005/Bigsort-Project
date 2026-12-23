@@ -25,6 +25,9 @@ SECTIONS
         KEEP(*(.text.boot))
         *(.text)
         *(.text.*)
+
+        . = ALIGN(2048);
+        KEEP(*(.text.vectors))
     } :text
 
     .rodata : ALIGN(4096)
