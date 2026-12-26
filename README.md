@@ -1,24 +1,37 @@
-# R OS — Day 01: Windows Host Setup, ARM64 Build and QEMU Boot Baseline
+# R OS — Independent ARM64 Microkernel (Days 01–06 Verified)
 
-**Project:** R OS — Independent Agentic Operating System  
-**Task:** Agentic OS E01 — Custom Boot and QEMU Baseline  
-**Host OS:** Windows 10/11 (64-bit) with native PowerShell + LLVM/Clang + LLD + QEMU  
-**Target:** `aarch64-none-elf` on QEMU `virt` (`cortex-a57`, 1 CPU, 512 MB RAM, PL011 UART0 `@ 0x09000000`)
+**Project:** R OS — Security-First Independent Agentic Microkernel Operating System  
+**Milestones Completed:** E01 (Boot, Exceptions & Timer) + E02 (Memory, EL0 Isolation & Threads)  
+**Host OS:** Windows 10/11 (native PowerShell, LLVM/Clang 23.1.7, LLD 23.1.7, QEMU 11.2.0 — no WSL/Linux required)  
+**Target:** `aarch64-none-elf` on QEMU `virt` (`gic-version=2`, `cortex-a57`, 1 CPU, 512 MiB RAM, PL011 UART0 `@ 0x09000000`)  
+**Status:** **34 / 34 Checklist Items & 7 / 7 Critical Invariants Verified** (tag `day01-06-hardened`)
 
 ---
 
-## 1. Prerequisites (Windows Native Toolchain)
+## 1. Completed Milestones (Days 01–06)
 
-Install Git (already present), LLVM (`clang`, `ld.lld`, `llvm-readelf`, `llvm-objdump`), and QEMU (`qemu-system-aarch64`):
+| Day | Milestone | Tag | Summary | Report & Serial Log |
+| :---: | :--- | :--- | :--- | :--- |
+| **01** | E01 — Boot Baseline | `day01-baseline` | Native Windows LLVM + QEMU setup, first ARM64 ELF boot, 10/10 cold boots (`685.6` / `775.6` / `1063.2 ms`) | [Day 01 Report](./docs/Day01_Checklist_and_Benchmark.md) · [Log](./logs/boot-01.serial.log) |
+| **02** | E01 — Boot Contract | `day02-baseline` | Linker layout at `0x40200000`, 16-byte SP align, BSS clear, PL011 UART, `ros_boot_entry_main` → `ros_kernel_main` | [Day 02 Report](./docs/day02-boot-contract.md) · [Log](./logs/day02-boot.serial.log) |
+| **03** | E01 — Exceptions & Timer | `day03-baseline` | `VBAR_EL1` vectors (2 KB aligned), GICv2 PPI `#27`, Generic Virtual Timer (`62.5 MHz`), controlled `brk #0` (`EC=0x3C`) | [Day 03 Report](./docs/day03-exceptions-timer-report.md) · [Log](./logs/day03_serial.log) |
+| **04** | E02 — Memory Foundations | `day04-baseline` | Physical map (8 regions, DTB `0xD00DFEED`), bitmap allocator, live MMU (`SCTLR_EL1=0xC5183D`), alloc/free/exhaustion tests | [Day 04 Report](./docs/day04-memory-report.md) · [Log](./logs/day04_serial.log) |
+| **05** | E02 — User Address Spaces | `day05-baseline` | Independent `EL0` spaces (`ASID=3, 4`), `TTBR0_EL1` switch, hardware-enforced cross-process/kernel/NX/RO denials | [Day 05 Report](./docs/day05-address-space-report.md) · [Log](./logs/day05_serial.log) |
+| **06** | E02 — Threads & Scheduler | `day06-baseline` | TCB (`MAX_THREADS=16`), FIFO ready queue, 96-byte AAPCS64 `context_switch.S`, yield/block/wake/exit, deferred stack reap | [Day 06 Report](./docs/day06-thread-scheduler-report.md) · [Log](./logs/day06_serial.log) |
+| **Audit** | E02 — Hardening & Full Audit | `day01-06-hardened` | Active `.exc_stack` (`EL0 trap`, `IRQ`, `Sync`), 10 edge-case hardening fixes, 10/10 integrated cold boots, SHA-256 | [Consolidated Audit](./docs/day01-06-audit.md) · [Versions](./docs/tool-versions.txt) |
+
+---
+
+## 2. Prerequisites (Windows Native Toolchain)
 
 ```powershell
-# 1. Install LLVM
+# 1. Install LLVM (clang, ld.lld, llvm-readobj, llvm-nm, llvm-objdump)
 winget install --id LLVM.LLVM -e
 
-# 2. Download & install QEMU for Windows from https://www.qemu.org/download/
-#    (or via winget if available: winget install --id SoftwareFreedomConservancy.QEMU -e)
+# 2. Install QEMU for Windows from https://www.qemu.org/download/
+#    (or via winget: winget install --id SoftwareFreedomConservancy.QEMU -e)
 
-# 3. Refresh PATH if needed in current PowerShell session:
+# 3. Refresh PATH in current PowerShell session if needed:
 $env:Path += ";C:\Program Files\LLVM\bin;C:\Program Files\qemu"
 ```
 
@@ -33,27 +46,29 @@ git --version | Out-File docs/tool-versions.txt -Append
 
 ---
 
-## 2. Build & Verify ELF
+## 3. Build & Inspect ELF
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
 
-# On Windows LLVM 23.1.7 (which provides llvm-readobj instead of llvm-readelf):
+# Windows LLVM 23.1.7 ships llvm-readobj (use --elf-output-style=GNU):
 llvm-readobj --elf-output-style=GNU -h -S -l .\build\ros.elf
 llvm-nm -n .\build\ros.elf
 llvm-objdump -d .\build\ros.elf
 ```
 
-> **Note on Load Address (`0x40200000`):** QEMU `11.2.0` (`-machine virt`) reserves `0x40000000–0x40100000` for its generated DTB. [arch/arm64/linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld) links `R-OS` at `0x40200000` (above the 1 MiB DTB region) to prevent ROM overlap. See [docs/day02-boot-contract.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day02-boot-contract.md) for full Day 02 memory layout and boot handoff verification.
+- **Verified build:** 27 source files compiled with `-O2 -Wall -Wextra -Werror` (**0 warnings, 0 errors**).
+- **Load address note:** QEMU `11.2.0` (`-machine virt`) reserves `0x40000000–0x40100000` for its generated DTB, so [arch/arm64/linker.ld](./arch/arm64/linker.ld) links `R-OS` at **`0x40200000`** (`0x40200000–0x40267000`).
+- **Verified `build/ros.elf` (`day01-06-hardened`):** `113,800` bytes | SHA-256: `7AF833CDB1E366BCD210C214EBE603450B24EF08309F1FC5DDC6E7479BA45EC4`.
 
 ---
 
-## 3. Boot in QEMU & Capture Serial Log
+## 4. Run in QEMU & Capture Serial Log
 
-Foreground interactive check (press `Ctrl + C` after output appears):
+**Interactive terminal output** (press `Ctrl + C` to stop):
 ```powershell
-qemu-system-aarch64 `
-    -machine virt `
+& "C:\Program Files\qemu\qemu-system-aarch64.exe" `
+    -machine virt,gic-version=2 `
     -cpu cortex-a57 `
     -smp 1 `
     -m 512M `
@@ -65,10 +80,12 @@ qemu-system-aarch64 `
     -device loader,file=build/ros.elf,cpu-num=0
 ```
 
-Persistent serial capture (`logs/day06_serial.log` — memory map, bitmap allocator, live MMU, EL0 user address spaces A/B, cooperative thread lifecycle & context switching, GICv2 timer PPI #27, and `brk #0`):
+**QEMU GUI window:** Replace `-display none -serial stdio` with `-serial vc`, then select **View → serial0**.
+
+**Persistent serial log capture** (`logs/day06_serial.log`):
 ```powershell
 New-Item -ItemType Directory -Force logs | Out-Null
-qemu-system-aarch64 `
+& "C:\Program Files\qemu\qemu-system-aarch64.exe" `
     -machine virt,gic-version=2 `
     -cpu cortex-a57 `
     -smp 1 `
@@ -80,9 +97,48 @@ qemu-system-aarch64 `
     -no-reboot `
     -device loader,file=build/ros.elf,cpu-num=0
 ```
-Wait ~4 seconds, stop QEMU (`Ctrl + C` or `Stop-Process -Name qemu-system-aarch64`), then read:
+Wait ~8 seconds, stop QEMU (`Ctrl + C` or `Stop-Process -Name qemu-system-aarch64`), then inspect:
 ```powershell
 Get-Content .\logs\day06_serial.log
 ```
 
-See [docs/day01-06-audit.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day01-06-audit.md) for the consolidated Days 01–06 audit (artifact SHA-256, active `.exc_stack` verification, 10/10 cold-boot benchmarks in `logs/bench_day06/`, and 34/34 checklist status). Individual reports: [docs/day06-thread-scheduler-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day06-thread-scheduler-report.md), [docs/day05-address-space-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day05-address-space-report.md), [docs/day04-memory-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day04-memory-report.md), [docs/day03-exceptions-timer-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day03-exceptions-timer-report.md).
+---
+
+## 5. Repository Structure
+
+```text
+R-OS/
+├── arch/arm64/          # linker.ld, context_switch.S, thread_entry.S
+├── boot/                # entry.S (DAIF mask, 16B SP align, BSS clear)
+├── drivers/uart/        # PL011 UART0 driver (0x09000000)
+├── include/             # exception, gic, interrupt, memory_types, scheduler, timer, user_mode
+├── kernel/
+│   ├── core/            # boot.c (early handoff), main.c (kernel init & suites)
+│   ├── arch/arm64/      # vectors.S (active .exc_stack), exception.c, gic.c, timer.c, interrupt.c, user_mode.S
+│   └── scheduler.c      # FIFO round-robin scheduler & deferred reap hook
+├── memory/              # memory_map, page_allocator, paging, page_table, address_space, virtual_memory, memory_test
+├── thread/              # thread, thread_context, thread_queue
+├── tests/               # Day 05 EL0 isolation & Day 06 thread lifecycle suites
+├── scripts/build.ps1    # Native Windows Clang/LLD build script (27 sources)
+├── docs/                # Milestone reports, tool-versions.txt, consolidated audit
+└── logs/                # Raw serial captures & 10-boot benchmarks (bench/, bench_day06/)
+```
+
+---
+
+## 6. Verified Runtime Summary (`day01-06-hardened`)
+
+- **Memory & MMU:** `131,072` total pages | `359` reserved | `130,713` free; `SCTLR_EL1=0xC5183D` (`M=1, C=1, I=1`); zero leaks after all tests.
+- **Active `.exc_stack` (`0x40253000–0x40263000`):** Verified at `tf=0x40262EF0` on `EL0 trap`, `IRQ`, and `EL1 Sync` (`brk #0`).
+- **EL0 Isolation:** Process A (`ASID=3`) & B (`ASID=4`) verified normal R/W + denied `A→B`, `B→A`, kernel write, `UXN` execute, and `RO` code write (`EC=0x24` / `0x20`).
+- **Cooperative Threads:** `Execution trace: ABCABABBAB (switches=10)`, `x19–x28` sentinel preservation, invalid transition rejections, deferred stack reclamation (`free=130713`).
+- **Cold-Boot Benchmarks:** Day 01 baseline `10/10` (`685.6 / 775.6 / 1063.2 ms`); integrated Days 01–06 image `10/10` (`2475.6 / 2512.0 / 2648.6 ms`, includes 2 × 1 s virtual timer waits).
+
+---
+
+## 7. Next Milestones (Roadmap)
+
+- **E03 — IPC:** Capability-checked endpoints, synchronous/asynchronous message passing, shared memory.
+- **Preemptive Scheduling & User Threads:** Timer-driven preemption, full `EL0` per-thread trap frames, priorities.
+- **Hardening & Drivers:** `TTBR1_EL1` higher-half kernel, `L3` kernel W^X split, FDT `/memory` parsing, ASID recycling, `process/` manager, SMP, device drivers.
+- **Intelligence Layer:** Telemetry, workload classification, policy-bounded resource management, constrained user-space AI/agent services.
