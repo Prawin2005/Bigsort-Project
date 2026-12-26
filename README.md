@@ -65,7 +65,7 @@ qemu-system-aarch64 `
     -device loader,file=build/ros.elf,cpu-num=0
 ```
 
-Persistent serial capture (`logs/day05_serial.log` — memory map, bitmap allocator, live MMU, EL0 user address spaces A/B, Tests A–G, GICv2 timer PPI #27, and `brk #0`):
+Persistent serial capture (`logs/day06_serial.log` — memory map, bitmap allocator, live MMU, EL0 user address spaces A/B, cooperative thread lifecycle & context switching, GICv2 timer PPI #27, and `brk #0`):
 ```powershell
 New-Item -ItemType Directory -Force logs | Out-Null
 qemu-system-aarch64 `
@@ -76,13 +76,13 @@ qemu-system-aarch64 `
     -accel tcg `
     -display none `
     -monitor none `
-    -serial file:logs/day05_serial.log `
+    -serial file:logs/day06_serial.log `
     -no-reboot `
     -device loader,file=build/ros.elf,cpu-num=0
 ```
 Wait ~4 seconds, stop QEMU (`Ctrl + C` or `Stop-Process -Name qemu-system-aarch64`), then read:
 ```powershell
-Get-Content .\logs\day05_serial.log
+Get-Content .\logs\day06_serial.log
 ```
 
-See [docs/day05-address-space-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day05-address-space-report.md) for verified Day 05 EL0 isolation matrix and fault syndromes. Earlier reports: [docs/day04-memory-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day04-memory-report.md), [docs/day03-exceptions-timer-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day03-exceptions-timer-report.md).
+See [docs/day06-thread-scheduler-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day06-thread-scheduler-report.md) for the verified Day 06 thread lifecycle checklist and scheduler trace. Earlier reports: [docs/day05-address-space-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day05-address-space-report.md), [docs/day04-memory-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day04-memory-report.md), [docs/day03-exceptions-timer-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day03-exceptions-timer-report.md).

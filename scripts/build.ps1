@@ -30,6 +30,7 @@ $Flags = @(
     "-I", "drivers/uart",
     "-I", "include",
     "-I", "memory",
+    "-I", "thread",
     "-I", "tests"
 )
 
@@ -37,6 +38,7 @@ $Sources = @(
     @{ Source = "boot/entry.S";                    Output = "build/entry.o" },
     @{ Source = "kernel/core/boot.c";              Output = "build/boot.o" },
     @{ Source = "kernel/core/main.c";              Output = "build/main.o" },
+    @{ Source = "kernel/scheduler.c";              Output = "build/scheduler.o" },
     @{ Source = "drivers/uart/uart.c";             Output = "build/uart.o" },
     @{ Source = "kernel/arch/arm64/vectors.S";     Output = "build/vectors.o" },
     @{ Source = "kernel/arch/arm64/user_mode.S";   Output = "build/user_mode.o" },
@@ -44,6 +46,8 @@ $Sources = @(
     @{ Source = "kernel/arch/arm64/gic.c";         Output = "build/gic.o" },
     @{ Source = "kernel/arch/arm64/timer.c";       Output = "build/timer.o" },
     @{ Source = "kernel/arch/arm64/interrupt.c";   Output = "build/interrupt.o" },
+    @{ Source = "arch/arm64/context_switch.S";     Output = "build/context_switch.o" },
+    @{ Source = "arch/arm64/thread_entry.S";       Output = "build/thread_entry.o" },
     @{ Source = "memory/memory_map.c";             Output = "build/memory_map.o" },
     @{ Source = "memory/page_allocator.c";         Output = "build/page_allocator.o" },
     @{ Source = "memory/paging.c";                 Output = "build/paging.o" },
@@ -51,9 +55,13 @@ $Sources = @(
     @{ Source = "memory/address_space.c";          Output = "build/address_space.o" },
     @{ Source = "memory/virtual_memory.c";         Output = "build/virtual_memory.o" },
     @{ Source = "memory/memory_test.c";            Output = "build/memory_test.o" },
+    @{ Source = "thread/thread.c";                 Output = "build/thread.o" },
+    @{ Source = "thread/thread_context.c";         Output = "build/thread_context.o" },
+    @{ Source = "thread/thread_queue.c";           Output = "build/thread_queue.o" },
     @{ Source = "tests/test_address_space.c";      Output = "build/test_address_space.o" },
     @{ Source = "tests/test_memory_permissions.c"; Output = "build/test_memory_permissions.o" },
-    @{ Source = "tests/test_process_isolation.c";  Output = "build/test_process_isolation.o" }
+    @{ Source = "tests/test_process_isolation.c";  Output = "build/test_process_isolation.o" },
+    @{ Source = "tests/test_threads.c";            Output = "build/test_threads.o" }
 )
 
 $Objects = @()

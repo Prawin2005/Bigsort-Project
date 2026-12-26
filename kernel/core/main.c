@@ -9,6 +9,7 @@
 #include "paging.h"
 #include "memory_test.h"
 #include "day05_tests.h"
+#include "day06_tests.h"
 
 void ros_kernel_main(void)
 {
@@ -30,18 +31,21 @@ void ros_kernel_main(void)
         }
     }
 
-    /* Exception vectors (VBAR_EL1, includes 0x400 Lower-EL AArch64 Sync) */
+    /* Exception vectors (VBAR_EL1) */
     exception_init();
 
-    /* Physical memory map, bitmap allocator, identity-mapped MMU, and physical allocator tests */
+    /* Physical memory map, bitmap allocator, identity-mapped MMU, and allocator tests */
     memory_map_init();
     memory_map_print();
     page_allocator_init();
     paging_init();
     kernel_memory_test();
 
-    /* Protected EL0 user address spaces & hardware isolation test suite */
+    /* Protected EL0 user address spaces & hardware isolation suite */
     test_process_isolation_suite();
+
+    /* Cooperative kernel-thread lifecycle, ready queue & context-switching suite */
+    test_threads_suite();
 
     /* Interrupt controller & ARM Generic Virtual Timer */
     gic_init();
@@ -64,7 +68,7 @@ void ros_kernel_main(void)
         }
     }
 
-    /* Controlled EL1 synchronous BRK #0 exception regression check */
+    /* Controlled EL1 synchronous BRK #0 regression check */
     disable_irq();
     int brk_ok = exception_trigger_test_brk();
     if (brk_ok != 0) {
@@ -76,7 +80,7 @@ void ros_kernel_main(void)
         }
     }
 
-    uart_puts("[R-OS][KERNEL] Microkernel memory, isolation, exception, and timer subsystems ready\n");
+    uart_puts("[R-OS][KERNEL] Microkernel memory, isolation, thread, exception, and timer subsystems ready\n");
 
     enable_irq();
     while (1) {
