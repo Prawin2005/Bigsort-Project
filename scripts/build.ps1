@@ -29,23 +29,31 @@ $Flags = @(
     "-Werror",
     "-I", "drivers/uart",
     "-I", "include",
-    "-I", "memory"
+    "-I", "memory",
+    "-I", "tests"
 )
 
 $Sources = @(
-    @{ Source = "boot/entry.S";                  Output = "build/entry.o" },
-    @{ Source = "kernel/core/boot.c";            Output = "build/boot.o" },
-    @{ Source = "kernel/core/main.c";            Output = "build/main.o" },
-    @{ Source = "drivers/uart/uart.c";           Output = "build/uart.o" },
-    @{ Source = "kernel/arch/arm64/vectors.S";   Output = "build/vectors.o" },
-    @{ Source = "kernel/arch/arm64/exception.c"; Output = "build/exception.o" },
-    @{ Source = "kernel/arch/arm64/gic.c";       Output = "build/gic.o" },
-    @{ Source = "kernel/arch/arm64/timer.c";     Output = "build/timer.o" },
-    @{ Source = "kernel/arch/arm64/interrupt.c"; Output = "build/interrupt.o" },
-    @{ Source = "memory/memory_map.c";           Output = "build/memory_map.o" },
-    @{ Source = "memory/page_allocator.c";       Output = "build/page_allocator.o" },
-    @{ Source = "memory/paging.c";               Output = "build/paging.o" },
-    @{ Source = "memory/memory_test.c";          Output = "build/memory_test.o" }
+    @{ Source = "boot/entry.S";                    Output = "build/entry.o" },
+    @{ Source = "kernel/core/boot.c";              Output = "build/boot.o" },
+    @{ Source = "kernel/core/main.c";              Output = "build/main.o" },
+    @{ Source = "drivers/uart/uart.c";             Output = "build/uart.o" },
+    @{ Source = "kernel/arch/arm64/vectors.S";     Output = "build/vectors.o" },
+    @{ Source = "kernel/arch/arm64/user_mode.S";   Output = "build/user_mode.o" },
+    @{ Source = "kernel/arch/arm64/exception.c";   Output = "build/exception.o" },
+    @{ Source = "kernel/arch/arm64/gic.c";         Output = "build/gic.o" },
+    @{ Source = "kernel/arch/arm64/timer.c";       Output = "build/timer.o" },
+    @{ Source = "kernel/arch/arm64/interrupt.c";   Output = "build/interrupt.o" },
+    @{ Source = "memory/memory_map.c";             Output = "build/memory_map.o" },
+    @{ Source = "memory/page_allocator.c";         Output = "build/page_allocator.o" },
+    @{ Source = "memory/paging.c";                 Output = "build/paging.o" },
+    @{ Source = "memory/page_table.c";             Output = "build/page_table.o" },
+    @{ Source = "memory/address_space.c";          Output = "build/address_space.o" },
+    @{ Source = "memory/virtual_memory.c";         Output = "build/virtual_memory.o" },
+    @{ Source = "memory/memory_test.c";            Output = "build/memory_test.o" },
+    @{ Source = "tests/test_address_space.c";      Output = "build/test_address_space.o" },
+    @{ Source = "tests/test_memory_permissions.c"; Output = "build/test_memory_permissions.o" },
+    @{ Source = "tests/test_process_isolation.c";  Output = "build/test_process_isolation.o" }
 )
 
 $Objects = @()

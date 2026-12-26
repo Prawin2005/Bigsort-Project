@@ -6,6 +6,13 @@
 #define PAGE_SIZE        4096ULL
 #define PAGE_SHIFT       12U
 
+/* Software-level page permission flags (mapped to ARM64 descriptors in page_table.c) */
+#define PAGE_READ        (1U << 0)
+#define PAGE_WRITE       (1U << 1)
+#define PAGE_EXECUTE     (1U << 2)
+#define PAGE_USER        (1U << 3)
+#define PAGE_KERNEL      (1U << 4)
+
 /* QEMU ARM64 virt platform configuration (explicitly matched to -m 512M). */
 #define ROS_RAM_BASE     0x40000000ULL
 #define ROS_RAM_SIZE     0x20000000ULL /* 512 MiB */

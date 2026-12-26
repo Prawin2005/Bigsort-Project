@@ -1,10 +1,25 @@
 #include <stdint.h>
 #include "exception.h"
+#include "user_mode.h"
+#include "address_space.h"
 #include "uart.h"
 
 extern void exception_vectors(void);
 
 static volatile int g_expect_test_brk = 0;
+static volatile uint64_t g_last_user_result = 0ULL;
+static volatile uint32_t g_last_fault_ec = 0U;
+static volatile uint64_t g_last_fault_far = 0ULL;
+
+uint64_t user_mode_last_result(void) { return g_last_user_result; }
+uint32_t user_mode_last_fault_ec(void) { return g_last_fault_ec; }
+uint64_t user_mode_last_fault_far(void) { return g_last_fault_far; }
+void user_mode_set_last_result(uint64_t val) { g_last_user_result = val; }
+void user_mode_set_last_fault(uint32_t ec, uint64_t far)
+{
+    g_last_fault_ec  = ec;
+    g_last_fault_far = far;
+}
 
 static inline uint64_t read_esr(void)
 {
@@ -134,10 +149,52 @@ void ros_sync_handler(struct trap_frame *tf)
         return;
     }
 
-    uart_puts("[R-OS] Fatal unhandled synchronous exception; halting.\n");
+    /* Never treat kernel-mode page faults as ordinary user violations. */
+    uart_puts("[R-OS] Fatal unhandled kernel synchronous exception; halting.\n");
     while (1) {
         __asm__ volatile("wfe");
     }
+}
+
+void ros_lower_el_sync_handler(struct trap_frame *tf)
+{
+    uint64_t esr = read_esr();
+    uint64_t far = read_far();
+    uint32_t ec  = (uint32_t)((esr >> 26) & 0x3FU);
+
+    if (ec == 0x15U) {
+        /* Normal completion syscall (SVC #0) from EL0 test code. */
+        user_mode_set_last_result(tf->x[0]);
+        user_mode_set_last_fault(0U, 0ULL);
+        user_mode_return_to_kernel(0);
+    }
+
+    /* Handle EL0 Data Abort (0x24) or Instruction Abort (0x20) as protection violation. */
+    address_space_t *cur = address_space_current();
+    const char *proc_name = (cur != (address_space_t *)0 && cur->name[0] != '\0') ? cur->name : "unknown";
+    if (cur != (address_space_t *)0) {
+        cur->faulted = true;
+    }
+
+    user_mode_set_last_fault(ec, far);
+
+    uart_puts("[R-OS][FAULT] Memory access violation\n");
+    uart_puts("[R-OS][FAULT] Process: ");
+    uart_puts(proc_name);
+    uart_puts("\n");
+    uart_puts("[R-OS][FAULT] Type: ");
+    uart_puts(decode_exception_class(ec));
+    uart_puts(" (EC=");
+    uart_put_hex64((uint64_t)ec);
+    uart_puts(", ESR_EL1=");
+    uart_put_hex64(esr);
+    uart_puts(")\n");
+    uart_puts("[R-OS][FAULT] Unauthorized address: ");
+    uart_put_hex64(far);
+    uart_puts("\n");
+    uart_puts("[R-OS][FAULT] Process execution stopped\n");
+
+    user_mode_return_to_kernel(1);
 }
 
 void ros_unsupported_handler(struct trap_frame *tf, uint64_t slot_id)

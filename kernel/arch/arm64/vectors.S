@@ -24,7 +24,7 @@ exception_vectors:
     ventry unsup_slot_7    /* 0x380: SError */
 
     /* Lower EL using AArch64 (0x400 - 0x580) */
-    ventry unsup_slot_8    /* 0x400: Synchronous */
+    ventry sync_el0_entry  /* 0x400: Synchronous (SVC / EL0 Data & Instruction Aborts) */
     ventry unsup_slot_9    /* 0x480: IRQ */
     ventry unsup_slot_10   /* 0x500: FIQ */
     ventry unsup_slot_11   /* 0x580: SError */
@@ -102,6 +102,15 @@ irq_el1h_entry:
     bl ros_irq_handler
     restore_frame_and_eret
 
+.balign 4
+sync_el0_entry:
+    sub sp, sp, #272
+    stp x0, x1, [sp, #0]
+    save_rest_of_frame
+    mov x0, sp
+    bl ros_lower_el_sync_handler
+    restore_frame_and_eret
+
 .macro def_unsup_slot id
 unsup_slot_\id:
     sub sp, sp, #272
@@ -116,7 +125,6 @@ def_unsup_slot 2
 def_unsup_slot 3
 def_unsup_slot 6
 def_unsup_slot 7
-def_unsup_slot 8
 def_unsup_slot 9
 def_unsup_slot 10
 def_unsup_slot 11

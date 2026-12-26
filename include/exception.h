@@ -17,6 +17,7 @@ uint64_t exception_read_vbar(void);
 int exception_trigger_test_brk(void);
 
 void ros_sync_handler(struct trap_frame *tf);
+void ros_lower_el_sync_handler(struct trap_frame *tf);
 void ros_unsupported_handler(struct trap_frame *tf, uint64_t slot_id);
 
 #endif

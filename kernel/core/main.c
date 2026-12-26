@@ -8,6 +8,7 @@
 #include "page_allocator.h"
 #include "paging.h"
 #include "memory_test.h"
+#include "day05_tests.h"
 
 void ros_kernel_main(void)
 {
@@ -29,17 +30,20 @@ void ros_kernel_main(void)
         }
     }
 
-    /* Exception vectors (VBAR_EL1) */
+    /* Exception vectors (VBAR_EL1, includes 0x400 Lower-EL AArch64 Sync) */
     exception_init();
 
-    /* Memory management foundation: map -> bitmap allocator -> identity MMU -> tests */
+    /* Physical memory map, bitmap allocator, identity-mapped MMU, and physical allocator tests */
     memory_map_init();
     memory_map_print();
     page_allocator_init();
     paging_init();
     kernel_memory_test();
 
-    /* Interrupt controller & ARM Generic Virtual Timer (running with MMU enabled) */
+    /* Protected EL0 user address spaces & hardware isolation test suite */
+    test_process_isolation_suite();
+
+    /* Interrupt controller & ARM Generic Virtual Timer */
     gic_init();
     timer_init();
     enable_irq();
@@ -60,7 +64,7 @@ void ros_kernel_main(void)
         }
     }
 
-    /* Verify controlled synchronous BRK #0 exception still works under live MMU */
+    /* Controlled EL1 synchronous BRK #0 exception regression check */
     disable_irq();
     int brk_ok = exception_trigger_test_brk();
     if (brk_ok != 0) {
@@ -72,9 +76,8 @@ void ros_kernel_main(void)
         }
     }
 
-    uart_puts("[R-OS][KERNEL] Memory, exception, and timer subsystems ready\n");
+    uart_puts("[R-OS][KERNEL] Microkernel memory, isolation, exception, and timer subsystems ready\n");
 
-    /* Re-enable IRQ for ongoing timer ticks in idle loop. */
     enable_irq();
     while (1) {
         __asm__ volatile("wfi");

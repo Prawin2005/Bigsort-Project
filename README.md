@@ -65,7 +65,7 @@ qemu-system-aarch64 `
     -device loader,file=build/ros.elf,cpu-num=0
 ```
 
-Persistent serial capture (`logs/day04_serial.log` — memory map, bitmap allocator, live MMU, Tests A–F, GICv2 timer PPI #27, and `brk #0`):
+Persistent serial capture (`logs/day05_serial.log` — memory map, bitmap allocator, live MMU, EL0 user address spaces A/B, Tests A–G, GICv2 timer PPI #27, and `brk #0`):
 ```powershell
 New-Item -ItemType Directory -Force logs | Out-Null
 qemu-system-aarch64 `
@@ -76,13 +76,13 @@ qemu-system-aarch64 `
     -accel tcg `
     -display none `
     -monitor none `
-    -serial file:logs/day04_serial.log `
+    -serial file:logs/day05_serial.log `
     -no-reboot `
     -device loader,file=build/ros.elf,cpu-num=0
 ```
 Wait ~4 seconds, stop QEMU (`Ctrl + C` or `Stop-Process -Name qemu-system-aarch64`), then read:
 ```powershell
-Get-Content .\logs\day04_serial.log
+Get-Content .\logs\day05_serial.log
 ```
 
-See [docs/day04-memory-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day04-memory-report.md) for verified Day 04 memory map, MMU settings, and Test A–F results. See [docs/day03-exceptions-timer-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day03-exceptions-timer-report.md) for Day 03 exception & timer results.
+See [docs/day05-address-space-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day05-address-space-report.md) for verified Day 05 EL0 isolation matrix and fault syndromes. Earlier reports: [docs/day04-memory-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day04-memory-report.md), [docs/day03-exceptions-timer-report.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day03-exceptions-timer-report.md).

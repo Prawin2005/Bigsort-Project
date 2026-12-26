@@ -1,28 +1,12 @@
 #include <stdint.h>
 #include "memory_types.h"
+#include "page_table.h"
 #include "paging.h"
 #include "uart.h"
 
 extern uint8_t __kernel_start[];
 extern uint8_t __text_end[];
 extern uint8_t __page_tables_start[];
-
-#define PT_ENTRIES       512U
-#define BLOCK_2MB_SIZE   0x200000ULL
-#define BLOCK_2MB_SHIFT  21U
-
-/* ARMv8-A translation table descriptor flags (4 KB granule) */
-#define DESC_VALID       (1ULL << 0)
-#define DESC_TABLE       (1ULL << 1)
-#define DESC_BLOCK       (0ULL << 1)
-
-#define ATTR_INDX(n)     (((uint64_t)(n)) << 2)
-#define AP_EL1_RW        (0ULL << 6)
-#define SH_NON_SHARE     (0ULL << 8)
-#define SH_INNER_SHARE   (3ULL << 8)
-#define DESC_AF          (1ULL << 10)
-#define DESC_PXN         (1ULL << 53)
-#define DESC_UXN         (1ULL << 54)
 
 /* MAIR_EL1 slots */
 #define MAIR_ATTR_DEVICE 0x00ULL /* Device-nGnRnE */
@@ -31,6 +15,9 @@ extern uint8_t __page_tables_start[];
 #define SCTLR_M          (1ULL << 0)
 #define SCTLR_C          (1ULL << 2)
 #define SCTLR_I          (1ULL << 12)
+
+static uint64_t g_kernel_l1 = 0ULL;
+static uint64_t g_kernel_l2_ram = 0ULL;
 
 static void zero_table(uint64_t *table)
 {
@@ -53,6 +40,16 @@ uint64_t paging_read_ttbr0(void)
     return val;
 }
 
+uint64_t paging_kernel_l1_table(void)
+{
+    return g_kernel_l1;
+}
+
+uint64_t paging_kernel_l2_ram_table(void)
+{
+    return g_kernel_l2_ram;
+}
+
 int paging_mmu_enabled(void)
 {
     return (paging_read_sctlr() & SCTLR_M) != 0ULL;
@@ -68,6 +65,9 @@ void paging_init(void)
     uint64_t kernel_start = (uint64_t)(uintptr_t)__kernel_start;
     uint64_t text_end     = (uint64_t)(uintptr_t)__text_end;
 
+    g_kernel_l1     = (uint64_t)(uintptr_t)l1_table;
+    g_kernel_l2_ram = (uint64_t)(uintptr_t)l2_ram_table;
+
     uart_puts("[R-OS][PAGING] Initializing 4 KB granule identity mappings\n");
 
     zero_table(l1_table);
@@ -77,7 +77,7 @@ void paging_init(void)
     /* L1[0] covers 0x00000000 - 0x3FFFFFFF (MMIO peripherals). */
     l1_table[0] = ((uint64_t)(uintptr_t)l2_mmio_table) | DESC_VALID | DESC_TABLE;
 
-    /* Map GICv2 (0x08000000) and PL011 UART0 (0x09000000) as Device-nGnRnE, PXN+UXN. */
+    /* Map GICv2 (0x08000000) and PL011 UART0 (0x09000000) as Device-nGnRnE, EL1-only, PXN+UXN. */
     uint64_t mmio_attrs = DESC_VALID | DESC_BLOCK | ATTR_INDX(0) | AP_EL1_RW |
                           SH_NON_SHARE | DESC_AF | DESC_PXN | DESC_UXN;
     uint32_t gic_idx  = (uint32_t)(ROS_GIC_MMIO_BASE  >> BLOCK_2MB_SHIFT);
@@ -85,10 +85,10 @@ void paging_init(void)
     l2_mmio_table[gic_idx]  = (ROS_GIC_MMIO_BASE  & ~(BLOCK_2MB_SIZE - 1ULL)) | mmio_attrs;
     l2_mmio_table[uart_idx] = (ROS_UART_MMIO_BASE & ~(BLOCK_2MB_SIZE - 1ULL)) | mmio_attrs;
 
-    /* L1[1] covers 0x40000000 - 0x7FFFFFFF (512 MiB system RAM at 0x40000000-0x5FFFFFFF). */
+    /* L1[1] covers 0x40000000 - 0x7FFFFFFF (512 MiB system RAM, EL1-only AP=0b00). */
     l1_table[1] = ((uint64_t)(uintptr_t)l2_ram_table) | DESC_VALID | DESC_TABLE;
 
-    uint32_t ram_blocks = (uint32_t)(ROS_RAM_SIZE >> BLOCK_2MB_SHIFT); /* 256 x 2 MiB = 512 MiB */
+    uint32_t ram_blocks = (uint32_t)(ROS_RAM_SIZE >> BLOCK_2MB_SHIFT);
     for (uint32_t i = 0U; i < ram_blocks; i++) {
         uint64_t pa = ROS_RAM_BASE + ((uint64_t)i << BLOCK_2MB_SHIFT);
         uint64_t pa_end = pa + BLOCK_2MB_SIZE;
@@ -102,7 +102,6 @@ void paging_init(void)
         l2_ram_table[i] = pa | attrs;
     }
 
-    /* Ensure translation table writes are visible before programming MMU registers. */
     __asm__ volatile("dsb ishst" ::: "memory");
 
     uint64_t mair = (MAIR_ATTR_DEVICE << 0) | (MAIR_ATTR_NORMAL << 8);
@@ -114,7 +113,7 @@ void paging_init(void)
         pa_range = 2ULL; /* Cap IPS to 40-bit PA (1 TiB) */
     }
 
-    /* T0SZ=25 (39-bit VA, L1 start), IRGN0=WBWA, ORGN0=WBWA, SH0=Inner, TG0=4KB, EPD1=1 */
+    /* T0SZ=25 (39-bit VA, L1 start), IRGN0=WBWA, ORGN0=WBWA, SH0=Inner, TG0=4KB, A1=0 (TTBR0 ASID), EPD1=1 */
     uint64_t tcr = (25ULL) |
                    (1ULL << 8) |
                    (1ULL << 10) |
@@ -123,7 +122,7 @@ void paging_init(void)
                    (1ULL << 23) |
                    (pa_range << 32);
 
-    uint64_t ttbr0 = (uint64_t)(uintptr_t)l1_table;
+    uint64_t ttbr0 = g_kernel_l1; /* ASID 0 */
 
     __asm__ volatile(
         "msr MAIR_EL1, %0\n"

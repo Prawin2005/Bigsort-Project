@@ -1,0 +1,156 @@
+
+[R-OS][BOOT] Entry reached
+[R-OS][BOOT] Stack initialized
+[R-OS][BOOT] BSS initialized
+[R-OS][BOOT] Serial console initialized
+[R-OS][BOOT] Handoff to kernel startup
+[R-OS][KERNEL] Kernel startup reached
+[R-OS][KERNEL] ARM64 execution confirmed
+[R-OS][KERNEL] Current EL: 1 (CurrentEL=0x4)
+[R-OS] Exception vector initialization
+[R-OS] VBAR_EL1 configured: 0x40204000
+[R-OS] Exception vectors installed
+[R-OS][MEM] Memory initialization started
+[R-OS][MEM] RAM base identified: 0x40000000
+[R-OS][MEM] RAM size identified: 512 MB (0x20000000)
+[R-OS][MEM] DTB header detected at 0x40000000 (totalsize=1048576 bytes)
+[R-OS][MEM] Device tree reserved
+[R-OS][MEM] Kernel region reserved
+[R-OS][MEM] Boot stack reserved
+[R-OS][MEM] Exception stack reserved
+[R-OS][MEM] Page table region reserved
+[R-OS][MEM] Reserved regions registered
+[R-OS][MEM] Memory map initialized
+[R-OS][MEM] --- Physical Memory Map ---
+[R-OS][MEM]   0x40000000 - 0x60000000 | AVAILABLE | System RAM (QEMU virt)
+[R-OS][MEM]   0x40000000 - 0x40100000 | BOOT | Device Tree Blob (DTB)
+[R-OS][MEM]   0x40200000 - 0x40210000 | KERNEL | Kernel image (.text/.rodata/.data/.bss)
+[R-OS][MEM]   0x40210000 - 0x40250000 | BOOT | Boot/Kernel stack
+[R-OS][MEM]   0x40250000 - 0x40260000 | RESERVED | Exception stack
+[R-OS][MEM]   0x40260000 - 0x40264000 | RESERVED | Page tables
+[R-OS][MEM]   0x8000000 - 0x8020000 | DEVICE | GICv2 MMIO
+[R-OS][MEM]   0x9000000 - 0x9001000 | DEVICE | PL011 UART0 MMIO
+[R-OS][MEM] ---------------------------
+[R-OS][ALLOC] Page allocator initialized
+[R-OS][ALLOC] Total pages: 131072 | Reserved: 356 | Free pages: 130716
+[R-OS][PAGING] Initializing 4 KB granule identity mappings
+[R-OS][PAGING] Kernel mappings initialized (L1=0x40260000)
+[R-OS][PAGING] MMIO mapped as Device-nGnRnE; RAM mapped as Normal WB-WA
+[R-OS][PAGING] MMU enabled (SCTLR_EL1=0xC5183D)
+[R-OS][TEST] Allocation test started
+[R-OS][TEST] A: Initial free pages = 130716 (reserved = 356)
+[R-OS][ALLOC] Page allocated: 0x40100000
+[R-OS][ALLOC] Page allocated: 0x40101000
+[R-OS][ALLOC] Page allocated: 0x40102000
+[R-OS][ALLOC] Page allocated: 0x40103000
+[R-OS][ALLOC] Page allocated: 0x40104000
+[R-OS][TEST] Allocation successful
+[R-OS][TEST] Release successful (free=130716)
+[R-OS][TEST] Reallocation successful (0x40100000)
+[R-OS][TEST] F: unaligned=UNALIGNED low=OUT_OF_RANGE high=OUT_OF_RANGE dtb=RESERVED kernel=RESERVED double=DOUBLE_FREE
+[R-OS][TEST] Invalid release rejected
+[R-OS][TEST] Memory exhaustion test started
+[R-OS][ALLOC] Page allocation successful: 0x40100000
+[R-OS][ALLOC] Page allocation successful: 0x40101000
+[R-OS][ALLOC] Page allocation successful: 0x40102000
+[R-OS][ALLOC] No free pages available (allocated 130716 pages, first=0x40100000, last=0x5FFFF000)
+[R-OS][TEST] Exhaustion handled correctly
+[R-OS][ALLOC] Page allocator initialized
+[R-OS][ALLOC] Total pages: 131072 | Reserved: 356 | Free pages: 130716
+[R-OS][MEM] Memory tests completed (ALL PASS, MMU active)
+[R-OS][MM] Address space initialization
+[R-OS][TEST] Address space lifecycle & cleanup: PASS
+[R-OS][AS] Creating Process A
+[R-OS][AS] Process A page table created (L1=0x40100000, ASID=3)
+[R-OS][AS] Process A mappings initialized (data_pa=0x40104000)
+[R-OS][AS] Creating Process B
+[R-OS][AS] Process B page table created (L1=0x40108000, ASID=4)
+[R-OS][AS] Process B mappings initialized (data_pa=0x4010C000)
+[R-OS][TEST] Process A normal access: PASS
+[R-OS][TEST] Process B normal access: PASS
+[R-OS][FAULT] Memory access violation
+[R-OS][FAULT] Process: A
+[R-OS][FAULT] Type: Data abort (lower EL) (EC=0x24, ESR_EL1=0x9200000E)
+[R-OS][FAULT] Unauthorized address: 0x4010C000
+[R-OS][FAULT] Process execution stopped
+[R-OS][TEST] Process A -> Process B: DENIED
+[R-OS][FAULT] Memory access violation
+[R-OS][FAULT] Process: B
+[R-OS][FAULT] Type: Data abort (lower EL) (EC=0x24, ESR_EL1=0x9200004E)
+[R-OS][FAULT] Unauthorized address: 0x40104000
+[R-OS][FAULT] Process execution stopped
+[R-OS][TEST] Process B -> Process A: DENIED
+[R-OS][FAULT] Memory access violation
+[R-OS][FAULT] Process: A
+[R-OS][FAULT] Type: Data abort (lower EL) (EC=0x24, ESR_EL1=0x9200004E)
+[R-OS][FAULT] Unauthorized address: 0x40200000
+[R-OS][FAULT] Process execution stopped
+[R-OS][TEST] Kernel memory protection: PASS
+[R-OS][FAULT] Memory access violation
+[R-OS][FAULT] Process: A
+[R-OS][FAULT] Type: Instruction abort (lower EL) (EC=0x20, ESR_EL1=0x8200000F)
+[R-OS][FAULT] Unauthorized address: 0x500000
+[R-OS][FAULT] Process execution stopped
+[R-OS][TEST] Execute protection: PASS
+[R-OS][AS] Address-space switching: PASS
+[R-OS][FAULT] Memory access violation
+[R-OS][FAULT] Process: A
+[R-OS][FAULT] Type: Data abort (lower EL) (EC=0x24, ESR_EL1=0x9200004F)
+[R-OS][FAULT] Unauthorized address: 0x400000
+[R-OS][FAULT] Process execution stopped
+[R-OS][TEST] User code read-only protection: PASS
+[R-OS][TEST] Hardware descriptor permissions: PASS
+[R-OS][AS] Process cleanup reclaimed all pages (free=130716)
+[R-OS][TEST] User memory isolation verified
+[R-OS] GIC initialization started
+[R-OS] GIC distributor initialized
+[R-OS] CPU interface initialized
+[R-OS] Virtual timer PPI enabled
+[R-OS] GIC initialization completed
+[R-OS] Generic Timer initialization
+[R-OS] Timer frequency detected: 62500000 Hz
+[R-OS] Timer interval configured: 62500000 ticks (1 s)
+[R-OS] Virtual Timer enabled
+[R-OS] IRQ enabled
+[R-OS] Kernel execution started
+[R-OS] IRQ received
+[R-OS] Interrupt ID: 27
+[R-OS] Timer tick: 1
+[R-OS] Timer handler executed
+[R-OS] Timer rearmed
+[R-OS] Interrupt acknowledged
+[R-OS] Returning from IRQ
+[R-OS] Kernel execution resumed (tick=1)
+[R-OS] IRQ received
+[R-OS] Interrupt ID: 27
+[R-OS] Timer tick: 2
+[R-OS] Timer handler executed
+[R-OS] Timer rearmed
+[R-OS] Interrupt acknowledged
+[R-OS] Returning from IRQ
+[R-OS] Kernel execution resumed (tick=2)
+[R-OS] Test exception triggered
+[R-OS] Synchronous exception received
+[R-OS] ESR_EL1 captured: 0xF2000000
+[R-OS] ELR_EL1 captured: 0x40200DD4
+[R-OS] SPSR_EL1 captured: 0x600003C5
+[R-OS] FAR_EL1 captured: 0x400000
+[R-OS] Exception EC: 0x3C
+[R-OS] Classification: Breakpoint
+[R-OS] Exception handled
+[R-OS] Kernel execution resumed
+[R-OS][KERNEL] Microkernel memory, isolation, exception, and timer subsystems ready
+[R-OS] IRQ received
+[R-OS] Interrupt ID: 27
+[R-OS] Timer tick: 3
+[R-OS] Timer handler executed
+[R-OS] Timer rearmed
+[R-OS] Interrupt acknowledged
+[R-OS] Returning from IRQ
+[R-OS] IRQ received
+[R-OS] Interrupt ID: 27
+[R-OS] Timer tick: 4
+[R-OS] Timer handler executed
+[R-OS] Timer rearmed
+[R-OS] Interrupt acknowledged
+[R-OS] Returning from IRQ
