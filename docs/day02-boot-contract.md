@@ -3,7 +3,7 @@
 **Date:** 2026-12-22  
 **Project:** R OS — Independent Agentic Operating System  
 **Task:** Agentic OS E01 (Day 02 — Custom Boot Entry & Kernel Handoff)  
-**Spec Reference:** [day2.txt](file:///c:/Users/sukun/Desktop/Documentation/day2.txt)  
+**Spec Reference:** `day2.txt`  
 **Status:** **PASSED (9/9 Ordered Serial Markers Verified)**
 
 ---
@@ -17,12 +17,12 @@
 | **OS/ABI** | `UNIX - System V` |
 | **Type** | `EXEC` (Executable file) |
 | **Machine** | `AArch64` |
-| **Entry Symbol** | `_start` ([entry.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/boot/entry.S)) |
+| **Entry Symbol** | `_start` ([entry.S](../boot/entry.S)) |
 | **Entry Point Address** | `0x40200000` |
 
 ---
 
-## 2. Linker Memory Layout & Program Headers ([linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld))
+## 2. Linker Memory Layout & Program Headers ([linker.ld](../arch/arm64/linker.ld))
 
 ### Load Address Adjustment Note (`0x40080000` → `0x40200000`)
 - Initial Day 02 table assumed `. = 0x40080000`.
@@ -39,9 +39,9 @@
 | Symbol | Address | Purpose |
 | :--- | :---: | :--- |
 | `__image_start` / `_start` | `0x40200000` | Start of kernel image & ELF entry point |
-| `ros_boot_entry_main` | `0x40200050` | Early C boot routine ([boot.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/core/boot.c)) |
-| `ros_kernel_main` | `0x402000c0` | Separated kernel startup routine ([main.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/core/main.c)) |
-| `uart_init` / `uart_putc` / `uart_puts` | `0x40200110` / `0x40200150` / `0x402001a0` | PL011 early serial console ([uart.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/drivers/uart/uart.c)) |
+| `ros_boot_entry_main` | `0x40200050` | Early C boot routine ([boot.c](../kernel/core/boot.c)) |
+| `ros_kernel_main` | `0x402000c0` | Separated kernel startup routine ([main.c](../kernel/core/main.c)) |
+| `uart_init` / `uart_putc` / `uart_puts` | `0x40200110` / `0x40200150` / `0x402001a0` | PL011 early serial console ([uart.c](../drivers/uart/uart.c)) |
 | `__bss_start` / `__bss_end` | `0x40201160` / `0x40201160` | `.bss` boundaries (size `0x0` in Day 02 baseline; 8-byte zero loop verified in `_start`) |
 | `__stack_bottom` | `0x40201160` | Bottom of reserved `256 KiB` (`0x40000`) boot stack |
 | `__stack_top` / `__image_end` | `0x40241160` | Top of initial stack & end of image (`0x40000` bytes) |
@@ -59,7 +59,7 @@ Verified in `llvm-objdump -d .\build\ros.elf` at `0x40200000 <_start>`:
 
 ---
 
-## 4. UART Address & Configuration ([uart.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/drivers/uart/uart.c))
+## 4. UART Address & Configuration ([uart.c](../drivers/uart/uart.c))
 
 | Parameter | Value |
 | :--- | :--- |
@@ -90,7 +90,7 @@ qemu-system-aarch64 `
     -device loader,file=build/ros.elf,cpu-num=0
 ```
 
-### Actual Captured Output ([day02-boot.serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day02-boot.serial.log))
+### Actual Captured Output ([day02-boot.serial.log](../logs/day02-boot.serial.log))
 ```text
 
 [R-OS][BOOT] Entry reached
@@ -106,5 +106,5 @@ qemu-system-aarch64 `
 
 ### Actual Result & Failure Notes
 - **Result:** All 9 ordered markers appeared in the exact expected sequence with empty QEMU `stderr`; QEMU stayed running cleanly in the `wfe` idle state (`ExitedEarly: False`) until stopped after capture.
-- **First Failure / Prior Adjustment:** None during Day 02 execution at `0x40200000` (the Day 01 `0x40080000` DTB overlap on QEMU `11.2.0` was proactively accounted for in [linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld)).
-- **Revision Drift Note:** Section 2 addresses above (`0x40201160` / `0x40241160`, `FileSiz=0x00115e`) record the initial Day 02 snapshot (`8d2b036`). Commit `d6333f0` updated the final printed marker to `"Boot handoff complete; kernel ready"` (+10 bytes), and subsequent Day 03–06 subsystems expanded the integrated image to `0x40200000–0x40267000` (see [day01-06-audit.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day01-06-audit.md) for current section headers, symbol addresses, and artifact hash).
+- **First Failure / Prior Adjustment:** None during Day 02 execution at `0x40200000` (the Day 01 `0x40080000` DTB overlap on QEMU `11.2.0` was proactively accounted for in [linker.ld](../arch/arm64/linker.ld)).
+- **Revision Drift Note:** Section 2 addresses above (`0x40201160` / `0x40241160`, `FileSiz=0x00115e`) record the initial Day 02 snapshot (`8d2b036`). Commit `d6333f0` updated the final printed marker to `"Boot handoff complete; kernel ready"` (+10 bytes), and subsequent Day 03–06 subsystems expanded the integrated image to `0x40200000–0x40267000` (see [day01-06-audit.md](./day01-06-audit.md) for current section headers, symbol addresses, and artifact hash).

@@ -3,7 +3,7 @@
 **Date:** 2026-12-26  
 **Project:** R OS — Custom Microkernel Development  
 **Milestone:** Agentic OS E02 — Microkernel CPU, Memory and IPC (Day 05)  
-**Spec Reference:** [day5.txt](file:///c:/Users/sukun/Desktop/Documentation/day5.txt)  
+**Spec Reference:** `day5.txt`  
 **Status:** **PASSED (Real Hardware EL0/EL1 Isolation, All Tests A–G & Permission Checks Verified)**
 
 ---
@@ -41,8 +41,8 @@
 
 ## 3. Privilege Boundary & Fault Handling
 
-- **Entry to `EL0` ([user_mode.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/user_mode.S)):** Saves `EL1` callee-saved state + kernel `sp`, sets `SP_EL0`, `ELR_EL1`, `SPSR_EL1=0x3C0` (`EL0t`, `DAIF` masked), scrubs unused GPRs, and executes `eret`.
-- **Return to `EL1` ([vectors.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/vectors.S) slot `+0x400`, [exception.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/exception.c)):**
+- **Entry to `EL0` ([user_mode.S](../kernel/arch/arm64/user_mode.S)):** Saves `EL1` callee-saved state + kernel `sp`, sets `SP_EL0`, `ELR_EL1`, `SPSR_EL1=0x3C0` (`EL0t`, `DAIF` masked), scrubs unused GPRs, and executes `eret`.
+- **Return to `EL1` ([vectors.S](../kernel/arch/arm64/vectors.S) slot `+0x400`, [exception.c](../kernel/arch/arm64/exception.c)):**
   - `EC=0x15` (`SVC #0`): stores return value and resumes kernel caller with status `0`.
   - `EC=0x20` / `EC=0x24` (`Instruction Abort` / `Data Abort` from `EL0`): logs faulting process, `EC`, `ESR_EL1`, `FAR_EL1`, marks `space->faulted = true`, and stops offending user run cleanly (status `1`) without corrupting kernel state.
 - **Post-Isolation Regressions:** GICv2 Timer PPI `#27` ticks `1, 2, 3, 4` and controlled `EL1` `brk #0` (`EC=0x3C`, `ELR=0x40200DD4`) all passed.
@@ -61,8 +61,8 @@
 
 ## 5. Key Files & Evidence
 
-- **Memory / Address-Space Modules:** [memory_types.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/include/memory_types.h), [paging.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/paging.h), [paging.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/paging.c), [page_table.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/page_table.h), [page_table.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/page_table.c), [address_space.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/address_space.h), [address_space.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/address_space.c), [virtual_memory.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/virtual_memory.h), [virtual_memory.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/virtual_memory.c)
-- **EL0 / Fault Boundary:** [user_mode.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/include/user_mode.h), [user_mode.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/user_mode.S), [vectors.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/vectors.S), [exception.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/include/exception.h), [exception.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/exception.c)
-- **Test Harness:** [day05_tests.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/tests/day05_tests.h), [test_address_space.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/tests/test_address_space.c), [test_memory_permissions.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/tests/test_memory_permissions.c), [test_process_isolation.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/tests/test_process_isolation.c)
-- **Captured Serial Log:** [day05_serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day05_serial.log)
-- **Git Revision:** Recorded in [build-revision.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/build-revision.txt) (tag `day05-baseline`)
+- **Memory / Address-Space Modules:** [memory_types.h](../include/memory_types.h), [paging.h](../memory/paging.h), [paging.c](../memory/paging.c), [page_table.h](../memory/page_table.h), [page_table.c](../memory/page_table.c), [address_space.h](../memory/address_space.h), [address_space.c](../memory/address_space.c), [virtual_memory.h](../memory/virtual_memory.h), [virtual_memory.c](../memory/virtual_memory.c)
+- **EL0 / Fault Boundary:** [user_mode.h](../include/user_mode.h), [user_mode.S](../kernel/arch/arm64/user_mode.S), [vectors.S](../kernel/arch/arm64/vectors.S), [exception.h](../include/exception.h), [exception.c](../kernel/arch/arm64/exception.c)
+- **Test Harness:** [day05_tests.h](../tests/day05_tests.h), [test_address_space.c](../tests/test_address_space.c), [test_memory_permissions.c](../tests/test_memory_permissions.c), [test_process_isolation.c](../tests/test_process_isolation.c)
+- **Captured Serial Log:** [day05_serial.log](../logs/day05_serial.log)
+- **Git Revision:** Recorded in `build-revision.txt` (local untracked) (tag `day05-baseline`)

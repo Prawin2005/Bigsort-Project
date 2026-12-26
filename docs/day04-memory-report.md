@@ -3,7 +3,7 @@
 **Date:** 2026-12-26  
 **Project:** R OS — Custom Microkernel Development  
 **Milestone:** Agentic OS E02 — Microkernel CPU, Memory and IPC (Day 04)  
-**Spec Reference:** [day4.txt](file:///c:/Users/sukun/Desktop/Documentation/day4.txt)  
+**Spec Reference:** `day4.txt`  
 **Status:** **PASSED (All Memory Tests A–F + Live MMU + Timer IRQ & BRK #0 Verified)**
 
 ---
@@ -42,7 +42,7 @@
 
 ---
 
-## 3. Initial ARM64 Kernel Paging Configuration ([paging.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/paging.c))
+## 3. Initial ARM64 Kernel Paging Configuration ([paging.c](../memory/paging.c))
 
 - **Granule & VA Range:** `4 KiB` granule (`TG0=0b00`), `T0SZ=25` (39-bit VA space starting at `L1`), `EPD1=1`, `IPS` capped to `min(ID_AA64MMFR0_EL1.PARange, 40-bit)`.
 - **`MAIR_EL1`:** `Attr0 = 0x00` (`Device-nGnRnE`), `Attr1 = 0xFF` (`Normal Outer/Inner WB Non-Transient RW-Allocate`).
@@ -64,8 +64,8 @@
 
 ## 5. Key Files & Evidence
 
-- **Headers:** [memory_types.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/include/memory_types.h), [memory_map.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/memory_map.h), [page_allocator.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/page_allocator.h), [paging.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/paging.h), [memory_test.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/memory_test.h)
-- **Implementation:** [memory_map.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/memory_map.c), [page_allocator.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/page_allocator.c), [paging.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/paging.c), [memory_test.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/memory/memory_test.c)
-- **Updated:** [linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld), [main.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/core/main.c), [build.ps1](file:///c:/Users/sukun/Desktop/Documentation/R-OS/scripts/build.ps1), [README.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/README.md)
-- **Captured Serial Log:** [day04_serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day04_serial.log)
-- **Git Revision:** Recorded in [build-revision.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/build-revision.txt) (tag `day04-baseline`)
+- **Headers:** [memory_types.h](../include/memory_types.h), [memory_map.h](../memory/memory_map.h), [page_allocator.h](../memory/page_allocator.h), [paging.h](../memory/paging.h), [memory_test.h](../memory/memory_test.h)
+- **Implementation:** [memory_map.c](../memory/memory_map.c), [page_allocator.c](../memory/page_allocator.c), [paging.c](../memory/paging.c), [memory_test.c](../memory/memory_test.c)
+- **Updated:** [linker.ld](../arch/arm64/linker.ld), [main.c](../kernel/core/main.c), [build.ps1](../scripts/build.ps1), [README.md](../README.md)
+- **Captured Serial Log:** [day04_serial.log](../logs/day04_serial.log)
+- **Git Revision:** Recorded in `build-revision.txt` (local untracked) (tag `day04-baseline`)

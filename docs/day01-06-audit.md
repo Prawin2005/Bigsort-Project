@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-26  
 **Project:** R OS — Independent ARM64 Microkernel Operating System  
-**Spec Reference:** [day1to6.txt](file:///c:/Users/sukun/Desktop/Documentation/day1to6.txt)  
+**Spec Reference:** `day1to6.txt`  
 **Status:** **PASSED — 34/34 Section 17 Items & 7/7 Critical Invariants Verified**
 
 ---
@@ -14,10 +14,10 @@
 | **Artifact** | `build/ros.elf` (`113,800` bytes, `ELF64`, little-endian, `AArch64`, entry `0x40200000`) |
 | **SHA-256** | `7AF833CDB1E366BCD210C214EBE603450B24EF08309F1FC5DDC6E7479BA45EC4` |
 | **Build command** | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` (27 sources, `-O2 -Wall -Wextra -Werror`, exit code `0`) |
-| **Toolchain** | `clang version 23.1.7`, `LLD 23.1.7`, `QEMU emulator version 11.2.0 (v11.2.0-12142-g6a538989ad)`, `git version 2.49.0.windows.1` ([tool-versions.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/tool-versions.txt)) |
+| **Toolchain** | `clang version 23.1.7`, `LLD 23.1.7`, `QEMU emulator version 11.2.0 (v11.2.0-12142-g6a538989ad)`, `git version 2.49.0.windows.1` ([tool-versions.txt](./tool-versions.txt)) |
 | **QEMU config** | `-machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial file:logs/day06_serial.log -no-reboot -device loader,file=build/ros.elf,cpu-num=0` |
-| **Primary serial log** | [day06_serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day06_serial.log) (`STDERR: <empty>`, `ExitedEarly=False`, ticks `1–7`) |
-| **Source revision** | Recorded in [build-revision.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/build-revision.txt) |
+| **Primary serial log** | [day06_serial.log](../logs/day06_serial.log) (`STDERR: <empty>`, `ExitedEarly=False`, ticks `1–7`) |
+| **Source revision** | Recorded in `build-revision.txt` (local untracked) |
 
 ### Section Layout (`llvm-readobj --elf-output-style=GNU -S build/ros.elf`)
 
@@ -48,7 +48,7 @@ In addition to activating `.exc_stack` switching (`tf=0x40262EF0`), a full line-
 
 > **Hardware Note on `FAR_EL1` during `brk #0`:** `logs/day06_serial.log` shows `FAR_EL1 captured: 0x400000` on `brk #0` (`EC=0x3C`). That value is the residual address from the earlier Day 05 RO-code write abort — ARMv8 leaves `FAR_EL1` architecturally UNKNOWN for non-abort exceptions such as `brk #0`.
 
-### Active `.exc_stack` Runtime Proofs ([day06_serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day06_serial.log))
+### Active `.exc_stack` Runtime Proofs ([day06_serial.log](../logs/day06_serial.log))
 - `EL0 trap`: `[R-OS] Exception stack active on EL0 trap (tf=0x40262EF0, orig_sp=0x40252EA0)`
 - `IRQ`: `[R-OS] Exception stack active on IRQ (tf=0x40262EF0, orig_sp=0x40252FC0)`
 - `Sync` (`brk #0`): `[R-OS] Exception stack active on Sync (tf=0x40262EF0, orig_sp=0x40252FA0)`
@@ -79,13 +79,13 @@ In addition to activating `.exc_stack` switching (`tf=0x40262EF0`), a full line-
 ## 4. Section 17 Completion Checklist (34 / 34 PASSED)
 
 ### E01 – Boot and Execution Foundation (11 / 11)
-- [x] Windows-host toolchain and QEMU versions recorded ([tool-versions.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/tool-versions.txt))
+- [x] Windows-host toolchain and QEMU versions recorded ([tool-versions.txt](./tool-versions.txt))
 - [x] Fixed ARM64 QEMU configuration saved (`virt,gic-version=2`, `cortex-a57`, `512M`, `tcg`)
-- [x] Reproducible build command documented ([build.ps1](file:///c:/Users/sukun/Desktop/Documentation/R-OS/scripts/build.ps1), [README.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/README.md))
-- [x] Image/entry contract written ([day02-boot-contract.md](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/day02-boot-contract.md))
+- [x] Reproducible build command documented ([build.ps1](../scripts/build.ps1), [README.md](../README.md))
+- [x] Image/entry contract written ([day02-boot-contract.md](./day02-boot-contract.md))
 - [x] Linker layout inspected (`llvm-readobj --elf-output-style=GNU -S build/ros.elf`)
 - [x] Early stack initialized and verified (`0x40213000–0x40253000`, 16-byte aligned)
-- [x] UART early output captured ([boot-01.serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/boot-01.serial.log), [day02-boot.serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day02-boot.serial.log))
+- [x] UART early output captured ([boot-01.serial.log](../logs/boot-01.serial.log), [day02-boot.serial.log](../logs/day02-boot.serial.log))
 - [x] Kernel handoff verified (`ros_boot_entry_main` -> `ros_kernel_main`)
 - [x] Exception vectors & active `.exc_stack` installed and tested (`VBAR_EL1=0x40205800`, `EL0 trap`/`IRQ`/`Sync` all verified on `0x40262EF0`)
 - [x] Generic Timer first tick captured (`62.5 MHz`, PPI `#27`, ticks `1–7`)
@@ -136,7 +136,7 @@ In addition to activating `.exc_stack` switching (`tf=0x40262EF0`), a full line-
 
 ## 6. Post-Day-06 Scope Boundaries (Section 16)
 
-Intentionally deferred to later milestones per [day1to6.txt](file:///c:/Users/sukun/Desktop/Documentation/day1to6.txt):
+Intentionally deferred to later milestones per `day1to6.txt`:
 - **E03 – IPC:** Endpoints, message passing, capability checks, shared memory.
 - **Preemptive scheduling & full `EL0` thread frames:** Timer-driven preemption, `x0–x30`/`SP_EL0`/`ELR_EL1`/`SPSR_EL1` per-thread trap frames, priorities.
 - **Higher-half kernel & hardening:** `TTBR1_EL1`, `L3` kernel W^X split, dynamic FDT `/memory` parsing, ASID recycling, `process/` manager, SMP.

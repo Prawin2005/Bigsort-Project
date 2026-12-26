@@ -3,7 +3,7 @@
 **Date:** 2026-12-23  
 **Project:** R OS — Independent Agentic Operating System  
 **Task:** Agentic OS E01 (Day 03 — Initialize Exceptions and Timer)  
-**Spec Reference:** [day3.txt](file:///c:/Users/sukun/Desktop/Documentation/day3.txt)  
+**Spec Reference:** `day3.txt`  
 **Status:** **PASSED (Tests A, B, C, and D Verified)**
 
 ---
@@ -12,8 +12,8 @@
 
 | Information | Recorded Value |
 | :--- | :--- |
-| **Build revision** | Committed on branch `main` (see [build-revision.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/build-revision.txt)) |
-| **Compiler version** | `clang version 23.1.7` / `LLD 23.1.7` (`--target=aarch64-none-elf`, via [build.ps1](file:///c:/Users/sukun/Desktop/Documentation/R-OS/scripts/build.ps1)) |
+| **Build revision** | Committed on branch `main` (see `build-revision.txt` (local untracked)) |
+| **Compiler version** | `clang version 23.1.7` / `LLD 23.1.7` (`--target=aarch64-none-elf`, via [build.ps1](../scripts/build.ps1)) |
 | **QEMU version** | `QEMU emulator version 11.2.0 (v11.2.0-12142-g6a538989ad)` |
 | **Machine configuration** | `-machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial file:logs/day03_serial.log -no-reboot -device loader,file=build/ros.elf,cpu-num=0` |
 | **CPU architecture** | `AArch64` (`ELF64`, little-endian, load/entry `0x40200000`) |
@@ -43,16 +43,16 @@
 
 ## 3. Repository Adaptations from Day 03 Outline
 
-1. **Existing Toolchain & Layout Preserved:** Kept Day 01/02's `clang 23.1.7` / `ld.lld 23.1.7` / [build.ps1](file:///c:/Users/sukun/Desktop/Documentation/R-OS/scripts/build.ps1) and directory `kernel/arch/arm64/` (instead of creating a duplicate `kernel/arch/aarch64/` or `Makefile`).
-2. **Load Address:** Kept `0x40200000` in [linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld) to stay above QEMU `11.2.0`'s reserved `dtb` region (`0x40000000–0x40100000`).
+1. **Existing Toolchain & Layout Preserved:** Kept Day 01/02's `clang 23.1.7` / `ld.lld 23.1.7` / [build.ps1](../scripts/build.ps1) and directory `kernel/arch/arm64/` (instead of creating a duplicate `kernel/arch/aarch64/` or `Makefile`).
+2. **Load Address:** Kept `0x40200000` in [linker.ld](../arch/arm64/linker.ld) to stay above QEMU `11.2.0`'s reserved `dtb` region (`0x40000000–0x40100000`).
 3. **Clean Terminal Output:** Replaced `"DAY 03 IMPLEMENTATION COMPLETE"` with `[R-OS][KERNEL] Exception and timer subsystems ready` while retaining all technical markers.
-4. **Evidence Capture:** Serial trace is saved in [day03_serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day03_serial.log); QEMU `stderr` was empty. Visual screenshots are not generated in headless CLI mode and can be captured directly from a live PowerShell run if needed.
+4. **Evidence Capture:** Serial trace is saved in [day03_serial.log](../logs/day03_serial.log); QEMU `stderr` was empty. Visual screenshots are not generated in headless CLI mode and can be captured directly from a live PowerShell run if needed.
 
 ---
 
 ## 4. Key Files Added / Updated
 
-- **Headers:** [exception.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/include/exception.h), [gic.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/include/gic.h), [timer.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/include/timer.h), [interrupt.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/include/interrupt.h)
-- **ARM64 Arch:** [vectors.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/vectors.S), [exception.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/exception.c), [gic.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/gic.c), [timer.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/timer.c), [interrupt.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/interrupt.c)
-- **Updated:** [linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld) (`ALIGN(2048)` + `KEEP(*(.text.vectors))`), [uart.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/drivers/uart/uart.h) & [uart.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/drivers/uart/uart.c) (`uart_put_hex64`, `uart_put_u64`), [main.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/core/main.c), [build.ps1](file:///c:/Users/sukun/Desktop/Documentation/R-OS/scripts/build.ps1)
-- **Serial Log:** [day03_serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day03_serial.log)
+- **Headers:** [exception.h](../include/exception.h), [gic.h](../include/gic.h), [timer.h](../include/timer.h), [interrupt.h](../include/interrupt.h)
+- **ARM64 Arch:** [vectors.S](../kernel/arch/arm64/vectors.S), [exception.c](../kernel/arch/arm64/exception.c), [gic.c](../kernel/arch/arm64/gic.c), [timer.c](../kernel/arch/arm64/timer.c), [interrupt.c](../kernel/arch/arm64/interrupt.c)
+- **Updated:** [linker.ld](../arch/arm64/linker.ld) (`ALIGN(2048)` + `KEEP(*(.text.vectors))`), [uart.h](../drivers/uart/uart.h) & [uart.c](../drivers/uart/uart.c) (`uart_put_hex64`, `uart_put_u64`), [main.c](../kernel/core/main.c), [build.ps1](../scripts/build.ps1)
+- **Serial Log:** [day03_serial.log](../logs/day03_serial.log)

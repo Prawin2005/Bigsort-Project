@@ -3,7 +3,7 @@
 **Date:** 2026-12-26  
 **Project:** R OS — Custom Microkernel Development  
 **Milestone:** Agentic OS E02 — Microkernel CPU, Memory and IPC (Day 06)  
-**Spec Reference:** [day6.txt](file:///c:/Users/sukun/Desktop/Documentation/day6.txt)  
+**Spec Reference:** `day6.txt`  
 **Status:** **PASSED (Cooperative Kernel-Thread Scheduler, ARM64 Context Switch, Lifecycle & Zero-Leak Reclamation Verified)**
 
 ---
@@ -28,16 +28,16 @@
 
 ## 2. Architecture & Design Summary
 
-- **Thread Control Block ([thread.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/thread/thread.h)):** Static pool of `MAX_THREADS = 16` TCBs storing `id`, `stack_pointer`, `stack_base`, `stack_size` (`4096` bytes / 1 page), `saved_registers[12]` (snapshot of `x19–x28`, `x29`, `x30`), `state`, `entry`, `address_space`, `next`, `in_use`, `in_ready_queue`, `is_bootstrap`, `reap_pending`, and `name[16]`.
+- **Thread Control Block ([thread.h](../thread/thread.h)):** Static pool of `MAX_THREADS = 16` TCBs storing `id`, `stack_pointer`, `stack_base`, `stack_size` (`4096` bytes / 1 page), `saved_registers[12]` (snapshot of `x19–x28`, `x29`, `x30`), `state`, `entry`, `address_space`, `next`, `in_use`, `in_ready_queue`, `is_bootstrap`, `reap_pending`, and `name[16]`.
 - **Lifecycle States:** `THREAD_NEW`, `THREAD_READY`, `THREAD_RUNNING`, `THREAD_BLOCKED`, `THREAD_TERMINATED`.
-- **Ready Queue ([thread_queue.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/thread/thread_queue.h), [thread_queue.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/thread/thread_queue.c)):** Single-core FIFO queue with head/tail pointers; rejects `NULL`, duplicate enqueue, and non-`READY` threads (`BLOCKED`/`TERMINATED`).
-- **Context Frame & ARM64 Switch ([thread_context.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/thread/thread_context.h), [context_switch.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/context_switch.S), [thread_entry.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/thread_entry.S)):**
+- **Ready Queue ([thread_queue.h](../thread/thread_queue.h), [thread_queue.c](../thread/thread_queue.c)):** Single-core FIFO queue with head/tail pointers; rejects `NULL`, duplicate enqueue, and non-`READY` threads (`BLOCKED`/`TERMINATED`).
+- **Context Frame & ARM64 Switch ([thread_context.h](../thread/thread_context.h), [context_switch.S](../arch/arm64/context_switch.S), [thread_entry.S](../arch/arm64/thread_entry.S)):**
   - Frame size: `THREAD_CONTEXT_FRAME_SIZE = 96` bytes (16-byte aligned per AAPCS64).
   - Initial `sp` sits 96 bytes below the top of the 4 KB page (e.g., `0x40100FA0`, `0x40101FA0`, `0x40102FA0`), with `x30` pointing to `thread_entry_trampoline`.
   - `context_switch(uint64_t *old_sp, uint64_t new_sp)` saves `x19–x28`, `x29`, `x30`, stores `sp` to `*old_sp`, loads `new_sp`, restores registers, and executes `ret`.
   - `switch_with_sentinels(uint64_t seed, uint64_t is_block)` loads distinct values (`seed + 0..9`) into `x19–x28` across real `thread_yield()` / `thread_block()` calls and returns the mismatch count.
   - Because all Day 06 threads are kernel threads sharing the kernel address space, `TTBR0_EL1` is not rewritten on every switch; the `address_space` field is retained in `thread_t` for future `EL0` thread scheduling.
-- **Bootstrap & Deferred Stack Reclamation ([thread.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/thread/thread.c), [scheduler.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/scheduler.c)):**
+- **Bootstrap & Deferred Stack Reclamation ([thread.c](../thread/thread.c), [scheduler.c](../kernel/scheduler.c)):**
   - `g_bootstrap` (`id=0`) represents `ros_kernel_main()` so `scheduler_start()` returns cleanly to kernel initialization once all runnable threads exit.
   - Exiting threads mark `state = THREAD_TERMINATED` and `reap_pending = true` without freeing their own active stack; `scheduler_finish_switch()` snapshots the outgoing thread's saved registers and calls `scheduler_reap_terminated()` after switching stacks.
 
@@ -65,7 +65,7 @@
   - `__exc_stack_bottom` / `__exc_stack_top`: `0x40253000` / `0x40263000`
   - `__page_tables_start`: `0x40263000`
   - `__image_end`: `0x40267000`
-- **Execution Trace Summary ([day06_serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day06_serial.log)):**
+- **Execution Trace Summary ([day06_serial.log](../logs/day06_serial.log)):**
   - `Thread A` (`id=1`), `Thread B` (`id=2`), `Test thread` (`id=3`) created with `free=130713` baseline.
   - `Execution trace: ABCABABBAB (switches=10)` (`A` -> `B` -> `C` exit -> `A` -> `B` -> `A` block -> `B` -> `B` self-select while `A` blocked -> `B` wakes `A` -> `A` exit -> `B` exit -> bootstrap resume).
   - Deferred reclamation confirmed zero page leak (`free=130713`).
@@ -89,9 +89,9 @@
 
 ## 5. Key Files & Evidence
 
-- **Scheduler & Thread Subsystem:** [scheduler.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/include/scheduler.h), [scheduler.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/scheduler.c), [thread.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/thread/thread.h), [thread.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/thread/thread.c), [thread_context.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/thread/thread_context.h), [thread_context.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/thread/thread_context.c), [thread_queue.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/thread/thread_queue.h), [thread_queue.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/thread/thread_queue.c)
-- **ARM64 Assembly:** [context_switch.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/context_switch.S), [thread_entry.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/thread_entry.S)
-- **Kernel Integration & Build:** [main.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/core/main.c), [build.ps1](file:///c:/Users/sukun/Desktop/Documentation/R-OS/scripts/build.ps1)
-- **Test Suite:** [day06_tests.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/tests/day06_tests.h), [test_threads.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/tests/test_threads.c)
-- **Captured Serial Log:** [day06_serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day06_serial.log)
-- **Git Revision:** Recorded in [build-revision.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/build-revision.txt) (tag `day06-baseline`)
+- **Scheduler & Thread Subsystem:** [scheduler.h](../include/scheduler.h), [scheduler.c](../kernel/scheduler.c), [thread.h](../thread/thread.h), [thread.c](../thread/thread.c), [thread_context.h](../thread/thread_context.h), [thread_context.c](../thread/thread_context.c), [thread_queue.h](../thread/thread_queue.h), [thread_queue.c](../thread/thread_queue.c)
+- **ARM64 Assembly:** [context_switch.S](../arch/arm64/context_switch.S), [thread_entry.S](../arch/arm64/thread_entry.S)
+- **Kernel Integration & Build:** [main.c](../kernel/core/main.c), [build.ps1](../scripts/build.ps1)
+- **Test Suite:** [day06_tests.h](../tests/day06_tests.h), [test_threads.c](../tests/test_threads.c)
+- **Captured Serial Log:** [day06_serial.log](../logs/day06_serial.log)
+- **Git Revision:** Recorded in `build-revision.txt` (local untracked) (tag `day06-baseline`)

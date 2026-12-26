@@ -2,11 +2,11 @@
 
 **Date:** 2026-12-21  
 **Status:** **PASSED (10/10 Cold Boots Verified)**  
-**Spec Reference:** [new.txt](file:///c:/Users/sukun/Desktop/Documentation/new.txt)
+**Spec Reference:** `new.txt`
 
 ---
 
-## 1. Verified Workstation Environment ([tool-versions.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/tool-versions.txt))
+## 1. Verified Workstation Environment ([tool-versions.txt](./tool-versions.txt))
 
 | Tool | Status | Observed Output / Path |
 | :--- | :--- | :--- |
@@ -23,7 +23,7 @@
 Per Section 15 (*Record the first failing step*):
 - **Initial Build Attempt (`0x40080000`):** QEMU `11.2.0` (`-machine virt -device loader,file=build/ros.elf,cpu-num=0`) aborted loading with:
   `Some ROM regions are overlapping: dtb (0x40000000 - 0x40100000) and build/ros.elf ELF program header segment 0 (0x40080000 - 0x400810f2)`.
-- **Root Cause & Fix:** QEMU `11.2.0` reserves `0x40000000–0x40100000` (1 MiB) for the generated `dtb`. Updated [linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld) base address from `0x40080000` to **`0x40200000`**, cleanly eliminating the overlap.
+- **Root Cause & Fix:** QEMU `11.2.0` reserves `0x40000000–0x40100000` (1 MiB) for the generated `dtb`. Updated [linker.ld](../arch/arm64/linker.ld) base address from `0x40080000` to **`0x40200000`**, cleanly eliminating the overlap.
 
 ---
 
@@ -35,16 +35,16 @@ Per Section 15 (*Record the first failing step*):
 - [x] LLD available (`23.1.7`)
 - [x] QEMU installed (`11.2.0`)
 - [x] PowerShell can find all required commands (with `C:\Program Files\LLVM\bin` and `C:\Program Files\qemu`)
-- [x] Tool versions recorded ([tool-versions.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/tool-versions.txt))
+- [x] Tool versions recorded ([tool-versions.txt](./tool-versions.txt))
 
 ### Source Implementation
 - [x] R OS repository created
 - [x] Directory structure created
-- [x] ARM64 startup assembly written ([entry.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/boot/entry.S))
-- [x] UART driver written ([uart.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/drivers/uart/uart.h), [uart.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/drivers/uart/uart.c))
-- [x] Kernel boot routine written ([boot.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/core/boot.c))
-- [x] ARM64 linker script written ([linker.ld](file:///c:/Users/sukun/Desktop/Documentation/R-OS/arch/arm64/linker.ld))
-- [x] Windows PowerShell build script written ([build.ps1](file:///c:/Users/sukun/Desktop/Documentation/R-OS/scripts/build.ps1))
+- [x] ARM64 startup assembly written ([entry.S](../boot/entry.S))
+- [x] UART driver written ([uart.h](../drivers/uart/uart.h), [uart.c](../drivers/uart/uart.c))
+- [x] Kernel boot routine written ([boot.c](../kernel/core/boot.c))
+- [x] ARM64 linker script written ([linker.ld](../arch/arm64/linker.ld))
+- [x] Windows PowerShell build script written ([build.ps1](../scripts/build.ps1))
 
 ### Build and Boot
 - [x] ARM64 object files compiled (`entry.o`, `boot.o`, `uart.o`)
@@ -53,19 +53,19 @@ Per Section 15 (*Record the first failing step*):
 - [x] QEMU `virt` machine launched
 - [x] Kernel entry reached (`ros_boot_main`)
 - [x] Serial milestones captured
-- [x] Serial log saved ([boot-01.serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/boot-01.serial.log))
+- [x] Serial log saved ([boot-01.serial.log](../logs/boot-01.serial.log))
 
 ### Evidence and Handover
 - [x] Git commit created
-- [x] Commit hash saved ([build-revision.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/build-revision.txt))
-- [x] Tool versions saved ([tool-versions.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/tool-versions.txt))
+- [x] Commit hash saved (`build-revision.txt` (local untracked))
+- [x] Tool versions saved ([tool-versions.txt](./tool-versions.txt))
 - [x] Build command documented
 - [x] QEMU command documented
 - [x] First failure documented (initial `0x40080000` DTB overlap, fixed to `0x40200000`)
 
 ---
 
-## 4. Captured Serial Output ([boot-01.serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/boot-01.serial.log))
+## 4. Captured Serial Output ([boot-01.serial.log](../logs/boot-01.serial.log))
 
 ```text
 
