@@ -28,7 +28,8 @@ $Flags = @(
     "-Wextra",
     "-Werror",
     "-I", "drivers/uart",
-    "-I", "include"
+    "-I", "include",
+    "-I", "memory"
 )
 
 $Sources = @(
@@ -40,7 +41,11 @@ $Sources = @(
     @{ Source = "kernel/arch/arm64/exception.c"; Output = "build/exception.o" },
     @{ Source = "kernel/arch/arm64/gic.c";       Output = "build/gic.o" },
     @{ Source = "kernel/arch/arm64/timer.c";     Output = "build/timer.o" },
-    @{ Source = "kernel/arch/arm64/interrupt.c"; Output = "build/interrupt.o" }
+    @{ Source = "kernel/arch/arm64/interrupt.c"; Output = "build/interrupt.o" },
+    @{ Source = "memory/memory_map.c";           Output = "build/memory_map.o" },
+    @{ Source = "memory/page_allocator.c";       Output = "build/page_allocator.o" },
+    @{ Source = "memory/paging.c";               Output = "build/paging.o" },
+    @{ Source = "memory/memory_test.c";          Output = "build/memory_test.o" }
 )
 
 $Objects = @()

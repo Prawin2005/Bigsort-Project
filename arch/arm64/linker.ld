@@ -19,6 +19,7 @@ SECTIONS
     . = 0x40200000;
 
     __image_start = .;
+    __kernel_start = .;
 
     .text : ALIGN(4096)
     {
@@ -29,6 +30,8 @@ SECTIONS
         . = ALIGN(2048);
         KEEP(*(.text.vectors))
     } :text
+
+    __text_end = .;
 
     .rodata : ALIGN(4096)
     {
@@ -55,15 +58,39 @@ SECTIONS
         __bss_end = .;
     } :data
 
-    .stack (NOLOAD) : ALIGN(16)
+    __kernel_end = ALIGN(4096);
+
+    .stack (NOLOAD) : ALIGN(4096)
     {
         __stack_bottom = .;
 
-        . += 0x40000;
+        . += 0x40000; /* 256 KiB boot/kernel stack */
 
-        . = ALIGN(16);
+        . = ALIGN(4096);
 
         __stack_top = .;
+    } :data
+
+    .exc_stack (NOLOAD) : ALIGN(4096)
+    {
+        __exc_stack_bottom = .;
+
+        . += 0x10000; /* 64 KiB reserved exception stack */
+
+        . = ALIGN(4096);
+
+        __exc_stack_top = .;
+    } :data
+
+    .pagetables (NOLOAD) : ALIGN(4096)
+    {
+        __page_tables_start = .;
+
+        . += 0x4000; /* 16 KiB: L1 + L2(MMIO) + L2(RAM) + 1 spare page */
+
+        . = ALIGN(4096);
+
+        __page_tables_end = .;
     } :data
 
     __image_end = .;

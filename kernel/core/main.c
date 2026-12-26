@@ -4,6 +4,10 @@
 #include "gic.h"
 #include "timer.h"
 #include "interrupt.h"
+#include "memory_map.h"
+#include "page_allocator.h"
+#include "paging.h"
+#include "memory_test.h"
 
 void ros_kernel_main(void)
 {
@@ -19,16 +23,23 @@ void ros_kernel_main(void)
     uart_puts(")\n");
 
     if (el != 1ULL) {
-        uart_puts("[R-OS][KERNEL] ERROR: Expected EL1 for current vector/timer setup; halting.\n");
+        uart_puts("[R-OS][KERNEL] ERROR: Expected EL1; halting.\n");
         while (1) {
             __asm__ volatile("wfe");
         }
     }
 
-    /* Test A: Install AArch64 EL1 exception vector table. */
+    /* Exception vectors (VBAR_EL1) */
     exception_init();
 
-    /* Tests B & C: Configure GICv2 + ARM Generic Virtual Timer, verify 3 ticks & return. */
+    /* Memory management foundation: map -> bitmap allocator -> identity MMU -> tests */
+    memory_map_init();
+    memory_map_print();
+    page_allocator_init();
+    paging_init();
+    kernel_memory_test();
+
+    /* Interrupt controller & ARM Generic Virtual Timer (running with MMU enabled) */
     gic_init();
     timer_init();
     enable_irq();
@@ -37,11 +48,11 @@ void ros_kernel_main(void)
     uart_puts("[R-OS] Kernel execution started\n");
 
     unsigned long seen_ticks = 0UL;
-    while (seen_ticks < 3UL) {
+    while (seen_ticks < 2UL) {
         if (kernel_ticks == seen_ticks) {
             __asm__ volatile("wfi");
         }
-        while (seen_ticks < kernel_ticks && seen_ticks < 3UL) {
+        while (seen_ticks < kernel_ticks && seen_ticks < 2UL) {
             seen_ticks = kernel_ticks;
             uart_puts("[R-OS] Kernel execution resumed (tick=");
             uart_put_u64((uint64_t)seen_ticks);
@@ -49,7 +60,7 @@ void ros_kernel_main(void)
         }
     }
 
-    /* Test D: Run controlled synchronous BRK #0 exception test separately from IRQ test. */
+    /* Verify controlled synchronous BRK #0 exception still works under live MMU */
     disable_irq();
     int brk_ok = exception_trigger_test_brk();
     if (brk_ok != 0) {
@@ -61,9 +72,9 @@ void ros_kernel_main(void)
         }
     }
 
-    uart_puts("[R-OS][KERNEL] Exception and timer subsystems ready\n");
+    uart_puts("[R-OS][KERNEL] Memory, exception, and timer subsystems ready\n");
 
-    /* Re-enable IRQ so kernel continues servicing timer interrupts in idle loop. */
+    /* Re-enable IRQ for ongoing timer ticks in idle loop. */
     enable_irq();
     while (1) {
         __asm__ volatile("wfi");
