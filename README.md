@@ -65,6 +65,8 @@ llvm-objdump -d .\build\ros.elf
 
 ## 4. Run in QEMU & Capture Serial Log
 
+**One boot on `main` runs ALL Days 01–06 subsystems together** (boot → exceptions → MMU/memory tests → `EL0` isolation → cooperative threads → GICv2 timer ticks → `brk #0` → active `.exc_stack` checks).
+
 **Interactive terminal output** (press `Ctrl + C` to stop):
 ```powershell
 & "C:\Program Files\qemu\qemu-system-aarch64.exe" `
@@ -101,6 +103,22 @@ Wait ~8 seconds, stop QEMU (`Ctrl + C` or `Stop-Process -Name qemu-system-aarch6
 ```powershell
 Get-Content .\logs\day06_serial.log
 ```
+
+### Per-Day Standalone Commands (Reproduce Any Individual Day)
+
+Each day is tagged so your team can check out and run any single day independently, then return to `git checkout main`:
+
+| Day | Checkout Tag | Build Command | QEMU Run Command | Saved Log |
+| :---: | :--- | :--- | :--- | :--- |
+| **Day 01** | `git checkout day01-baseline` | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` | `& "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial stdio -no-reboot -device loader,file=build/ros.elf,cpu-num=0` | [boot-01.serial.log](./logs/boot-01.serial.log) |
+| **Day 02** | `git checkout day02-baseline` | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` | `& "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial stdio -no-reboot -device loader,file=build/ros.elf,cpu-num=0` | [day02-boot.serial.log](./logs/day02-boot.serial.log) |
+| **Day 03** | `git checkout day03-baseline` | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` | `& "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial stdio -no-reboot -device loader,file=build/ros.elf,cpu-num=0` | [day03_serial.log](./logs/day03_serial.log) |
+| **Day 04** | `git checkout day04-baseline` | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` | `& "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial stdio -no-reboot -device loader,file=build/ros.elf,cpu-num=0` | [day04_serial.log](./logs/day04_serial.log) |
+| **Day 05** | `git checkout day05-baseline` | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` | `& "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial stdio -no-reboot -device loader,file=build/ros.elf,cpu-num=0` | [day05_serial.log](./logs/day05_serial.log) |
+| **Day 06** | `git checkout day06-baseline` | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` | `& "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial stdio -no-reboot -device loader,file=build/ros.elf,cpu-num=0` | [day06_serial.log](./logs/day06_serial.log) |
+| **Final** | `git checkout main` (`day01-06-hardened`) | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` | `& "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial stdio -no-reboot -device loader,file=build/ros.elf,cpu-num=0` | [day06_serial.log](./logs/day06_serial.log) |
+
+> **Archive Note:** An earlier WSL2/GCC E01 prototype lab (`E01_ARM64_Lab`) is preserved untouched under Git tag `archive-e01-wsl2-lab` (original tag `e01-baseline`). All active `R-OS` development lives on `main`.
 
 ---
 
