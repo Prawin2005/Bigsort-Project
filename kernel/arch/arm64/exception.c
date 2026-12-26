@@ -86,11 +86,14 @@ void exception_verify_stack_once(const struct trap_frame *tf, const char *path_n
         bit = 4;
     }
 
-    if (!exception_on_exc_stack(frame_addr) || (frame_addr & 0xFULL) != 0ULL) {
+    if (!exception_on_exc_stack(frame_addr) || (frame_addr & 0xFULL) != 0ULL ||
+        tf->orig_sp == 0ULL || (tf->orig_sp & 0xFULL) != 0ULL) {
         uart_puts("[R-OS] ERROR: Exception stack check failed on ");
         uart_puts(path_name);
         uart_puts(" (tf=");
         uart_put_hex64(frame_addr);
+        uart_puts(", orig_sp=");
+        uart_put_hex64(tf->orig_sp);
         uart_puts(")\n");
         while (1) {
             __asm__ volatile("wfe");

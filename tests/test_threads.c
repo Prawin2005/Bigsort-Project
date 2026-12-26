@@ -64,7 +64,8 @@ static void thread_a_entry(void)
         g_invalid_ops_ok = 0;
     }
     if (g_c_exited != 0U) {
-        if (thread_wake_checked(g_thread_c) || scheduler_enqueue(g_thread_c)) {
+        if (g_thread_c->state != THREAD_TERMINATED ||
+            thread_wake_checked(g_thread_c) || scheduler_enqueue(g_thread_c)) {
             g_invalid_ops_ok = 0;
         }
     }
@@ -100,10 +101,13 @@ static void thread_b_entry(void)
     uart_puts("[R-OS][THREAD] Thread B executing\n");
     g_reg_mismatches += switch_with_sentinels(0xBBBB000000000000ULL, 0ULL);
 
-    /* Run 3: A is now BLOCKED; prove B runs without A getting scheduled */
+    /* Run 3: A is now BLOCKED; prove B runs without A getting scheduled and BLOCKED enqueue is rejected */
     g_b_runs++;
     record_trace('B');
     uart_puts("[R-OS][THREAD] Thread B executing while Thread A is blocked\n");
+    if (g_thread_a->state != THREAD_BLOCKED || scheduler_enqueue(g_thread_a)) {
+        g_invalid_ops_ok = 0;
+    }
     g_reg_mismatches += switch_with_sentinels(0x4444000000000000ULL, 0ULL);
 
     /* Run 4: A is still BLOCKED; now wake Thread A and yield to it */

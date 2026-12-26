@@ -19,7 +19,7 @@ static const char *status_name(page_free_status_t st)
     }
 }
 
-void kernel_memory_test(void)
+int kernel_memory_test(void)
 {
     int all_passed = 1;
     uint64_t pages[5];
@@ -175,7 +175,9 @@ void kernel_memory_test(void)
 
     if (all_passed && paging_mmu_enabled()) {
         uart_puts("[R-OS][MEM] Memory tests completed (ALL PASS, MMU active)\n");
+        return 1;
     } else {
         uart_puts("[R-OS][MEM] Memory tests completed (CHECK FAILURES)\n");
+        return 0;
     }
 }

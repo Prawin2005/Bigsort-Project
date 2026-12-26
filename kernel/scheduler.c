@@ -104,7 +104,8 @@ void scheduler_schedule(void)
     g_last_out = prev;
     g_switch_count++;
 
-    context_switch(&prev->stack_pointer, next->stack_pointer);
+    uint64_t *old_sp = (prev != (thread_t *)0) ? &prev->stack_pointer : (uint64_t *)0;
+    context_switch(old_sp, next->stack_pointer);
 
     /* Resumed on this thread's stack. Snapshot previous context & reap exited threads. */
     scheduler_finish_switch();

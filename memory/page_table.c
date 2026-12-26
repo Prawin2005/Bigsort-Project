@@ -50,6 +50,8 @@ uint64_t pt_perm_to_attrs(uint32_t perms)
     return attrs;
 }
 
+#define PT_VA_LIMIT (1ULL << 39) /* T0SZ=25: 39-bit virtual address space */
+
 static inline uint32_t l1_index(uint64_t va) { return (uint32_t)((va >> 30) & 0x1FFU); }
 static inline uint32_t l2_index(uint64_t va) { return (uint32_t)((va >> 21) & 0x1FFU); }
 static inline uint32_t l3_index(uint64_t va) { return (uint32_t)((va >> 12) & 0x1FFU); }
@@ -57,6 +59,7 @@ static inline uint32_t l3_index(uint64_t va) { return (uint32_t)((va >> 12) & 0x
 bool pt_map_page(uint64_t root_l1, uint64_t va, uint64_t pa, uint32_t perms)
 {
     if (root_l1 == 0ULL ||
+        va >= PT_VA_LIMIT ||
         (va & (PAGE_SIZE - 1ULL)) != 0ULL ||
         (pa & (PAGE_SIZE - 1ULL)) != 0ULL) {
         return false;
@@ -69,15 +72,21 @@ bool pt_map_page(uint64_t root_l1, uint64_t va, uint64_t pa, uint32_t perms)
         return false;
     }
 
+    bool created_l2 = false;
+    bool created_l3 = false;
+    uint64_t new_l2 = 0ULL;
+    uint64_t new_l3 = 0ULL;
+
     uint64_t l1e = l1[i1];
     uint64_t *l2;
     if ((l1e & DESC_VALID) == 0ULL) {
-        uint64_t new_l2 = pt_alloc_zero_table();
+        new_l2 = pt_alloc_zero_table();
         if (new_l2 == 0ULL) {
             return false;
         }
         l1[i1] = new_l2 | DESC_VALID | DESC_TABLE;
         l2 = (uint64_t *)(uintptr_t)new_l2;
+        created_l2 = true;
     } else if ((l1e & 0x3ULL) == 0x3ULL) {
         l2 = (uint64_t *)(uintptr_t)(l1e & DESC_ADDR_MASK);
     } else {
@@ -88,21 +97,38 @@ bool pt_map_page(uint64_t root_l1, uint64_t va, uint64_t pa, uint32_t perms)
     uint64_t l2e = l2[i2];
     uint64_t *l3;
     if ((l2e & DESC_VALID) == 0ULL) {
-        uint64_t new_l3 = pt_alloc_zero_table();
+        new_l3 = pt_alloc_zero_table();
         if (new_l3 == 0ULL) {
+            if (created_l2) {
+                l1[i1] = 0ULL;
+                page_free(new_l2);
+            }
             return false;
         }
         l2[i2] = new_l3 | DESC_VALID | DESC_TABLE;
         l3 = (uint64_t *)(uintptr_t)new_l3;
+        created_l3 = true;
     } else if ((l2e & 0x3ULL) == 0x3ULL) {
         l3 = (uint64_t *)(uintptr_t)(l2e & DESC_ADDR_MASK);
     } else {
         /* Do not overwrite a 2 MiB MMIO block descriptor (GIC/UART). */
+        if (created_l2) {
+            l1[i1] = 0ULL;
+            page_free(new_l2);
+        }
         return false;
     }
 
     uint32_t i3 = l3_index(va);
     if ((l3[i3] & DESC_VALID) != 0ULL) {
+        if (created_l3) {
+            l2[i2] = 0ULL;
+            page_free(new_l3);
+        }
+        if (created_l2) {
+            l1[i1] = 0ULL;
+            page_free(new_l2);
+        }
         return false;
     }
 
@@ -113,7 +139,7 @@ bool pt_map_page(uint64_t root_l1, uint64_t va, uint64_t pa, uint32_t perms)
 
 bool pt_unmap_page(uint64_t root_l1, uint64_t va, uint64_t *out_pa)
 {
-    if (root_l1 == 0ULL || (va & (PAGE_SIZE - 1ULL)) != 0ULL) {
+    if (root_l1 == 0ULL || va >= PT_VA_LIMIT || (va & (PAGE_SIZE - 1ULL)) != 0ULL) {
         return false;
     }
 
@@ -146,7 +172,7 @@ bool pt_unmap_page(uint64_t root_l1, uint64_t va, uint64_t *out_pa)
 
 bool pt_translate(uint64_t root_l1, uint64_t va, uint64_t *out_pa, uint64_t *out_desc)
 {
-    if (root_l1 == 0ULL) {
+    if (root_l1 == 0ULL || va >= PT_VA_LIMIT) {
         return false;
     }
 

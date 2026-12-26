@@ -118,6 +118,9 @@ thread_t *thread_create_named(const char *name, void (*entry)(void))
     t->state = THREAD_READY;
     if (!scheduler_enqueue(t)) {
         page_free(stack_pa);
+        t->stack_base = 0ULL;
+        t->stack_pointer = 0ULL;
+        t->state = THREAD_TERMINATED;
         t->in_use = false;
         return (thread_t *)0;
     }
@@ -144,7 +147,14 @@ void thread_destroy_reaped(thread_t *thread)
         thread->stack_base = 0ULL;
     }
 
+    thread->id = 0ULL;
     thread->stack_pointer = 0ULL;
+    for (uint32_t r = 0U; r < 12U; r++) {
+        thread->saved_registers[r] = 0ULL;
+    }
+    thread->state = THREAD_TERMINATED;
+    thread->entry = (void (*)(void))0;
+    thread->address_space = (void *)0;
     thread->reap_pending = false;
     thread->in_ready_queue = false;
     thread->next = (thread_t *)0;
@@ -187,11 +197,14 @@ void thread_yield(void)
     uart_puts(" yielding\n");
 
     cur->state = THREAD_READY;
+    if (!scheduler_enqueue(cur)) {
+        cur->state = THREAD_RUNNING;
+        return;
+    }
     uart_puts("[R-OS][SCHED] ");
     uart_puts(cur->name);
     uart_puts(": RUNNING -> READY\n");
 
-    scheduler_enqueue(cur);
     scheduler_schedule();
 }
 

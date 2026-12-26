@@ -85,7 +85,8 @@ void memory_map_init(void)
         uart_puts(" (totalsize=");
         uart_put_u64((uint64_t)totalsize);
         uart_puts(" bytes)\n");
-        if (align_up_page((uint64_t)totalsize) > dtb_size) {
+        if (totalsize >= 40U && (uint64_t)totalsize <= ROS_RAM_SIZE &&
+            align_up_page((uint64_t)totalsize) > dtb_size) {
             dtb_size = align_up_page((uint64_t)totalsize);
         }
     }

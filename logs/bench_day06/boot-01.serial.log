@@ -207,7 +207,7 @@
 [R-OS] Exception stack active on Sync (tf=0x40262EF0, orig_sp=0x40252FA0)
 [R-OS] Synchronous exception received
 [R-OS] ESR_EL1 captured: 0xF2000000
-[R-OS] ELR_EL1 captured: 0x40201774
+[R-OS] ELR_EL1 captured: 0x40201804
 [R-OS] SPSR_EL1 captured: 0x600003C5
 [R-OS] FAR_EL1 captured: 0x400000
 [R-OS] Exception EC: 0x3C

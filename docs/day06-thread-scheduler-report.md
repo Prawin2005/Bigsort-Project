@@ -50,14 +50,14 @@
   - `_start` / `__image_start` / `__kernel_start`: `0x40200000`
   - `ros_boot_entry_main`: `0x40200050`
   - `ros_kernel_main`: `0x402000c0`
-  - `scheduler_init`: `0x40200240`
-  - `scheduler_finish_switch`: `0x402002b0`
-  - `scheduler_start`: `0x402002f0`
-  - `scheduler_schedule`: `0x40200360`
-  - `context_switch`: `0x40201acc`
-  - `switch_with_sentinels`: `0x40201b18`
-  - `thread_entry_trampoline`: `0x40201c10`
-  - `thread_bootstrap_enter`: `0x40203db0`
+  - `scheduler_init`: `0x402002a0`
+  - `scheduler_finish_switch`: `0x40200310`
+  - `scheduler_start`: `0x40200350`
+  - `scheduler_schedule`: `0x402003c0`
+  - `context_switch`: `0x40201b5c`
+  - `switch_with_sentinels`: `0x40201ba8`
+  - `thread_entry_trampoline`: `0x40201ca0`
+  - `thread_bootstrap_enter`: `0x40203f20`
   - `exception_vectors`: `0x40205800`
   - `__bss_start`: `0x40209020` (`g_exc_scratch_x1`: `0x40209040`)
   - `__bss_end`: `0x402121b0`
@@ -73,7 +73,7 @@
   - Day 04 memory map (`131072` total, `359` reserved, `130713` free), live MMU (`SCTLR_EL1=0xC5183D`), allocation/release/invalid-free/exhaustion tests.
   - Day 05 `EL0` user address spaces (`ASID=3, 4`), cross-process/kernel/execute/RO-code fault denials, `TTBR0_EL1` switching, and zero-leak cleanup (`free=130713`).
   - Active `.exc_stack` (`0x40253000–0x40263000`) verified on all three entry paths (`tf=0x40262EF0`, 16-byte aligned): `EL0 trap` (`orig_sp=0x40252EA0`), `IRQ` (`orig_sp=0x40252FC0`), and `Sync` (`orig_sp=0x40252FA0`).
-  - Day 03 GICv2 Virtual Timer PPI `#27` ticks `1–7` and controlled `EL1` `brk #0` (`EC=0x3C`, `ESR_EL1=0xF2000000`, `ELR_EL1=0x40201774`).
+  - Day 03 GICv2 Virtual Timer PPI `#27` ticks `1–7` and controlled `EL1` `brk #0` (`EC=0x3C`, `ESR_EL1=0xF2000000`, `ELR_EL1=0x40201804`).
 
 ---
 

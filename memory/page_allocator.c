@@ -32,11 +32,15 @@ static inline int bitmap_test(const uint64_t *bm, uint64_t idx)
 
 static void mark_range_reserved(uint64_t start, uint64_t size)
 {
-    uint64_t end = start + size;
+    uint64_t end;
     uint64_t aligned_start;
     uint64_t aligned_end;
 
-    if (size == 0ULL || end <= ROS_RAM_BASE || start >= ROS_RAM_END) {
+    if (size == 0ULL || start >= ROS_RAM_END) {
+        return;
+    }
+    end = (size > UINT64_MAX - start) ? UINT64_MAX : (start + size);
+    if (end <= ROS_RAM_BASE) {
         return;
     }
 
@@ -80,9 +84,9 @@ void page_allocator_init(void)
     uint32_t count = memory_map_region_count();
     for (uint32_t i = 0U; i < count; i++) {
         const memory_region_t *r = memory_map_get_region(i);
-        if (r != (const memory_region_t *)0 && r->type == MEM_AVAILABLE) {
+        if (r != (const memory_region_t *)0 && r->type == MEM_AVAILABLE && r->size > 0ULL && r->start < ROS_RAM_END) {
             uint64_t start = r->start;
-            uint64_t end   = r->start + r->size;
+            uint64_t end   = (r->size > UINT64_MAX - r->start) ? UINT64_MAX : (r->start + r->size);
             if (start < ROS_RAM_BASE) {
                 start = ROS_RAM_BASE;
             }

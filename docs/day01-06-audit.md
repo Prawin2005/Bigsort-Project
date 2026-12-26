@@ -12,7 +12,7 @@
 | Item | Verified Value |
 | :--- | :--- |
 | **Artifact** | `build/ros.elf` (`113,800` bytes, `ELF64`, little-endian, `AArch64`, entry `0x40200000`) |
-| **SHA-256** | `B09C45CA24AB3A0EB9C767E44889A1AED0D02A46BFE62CA19FC35C66FD498D20` |
+| **SHA-256** | `7AF833CDB1E366BCD210C214EBE603450B24EF08309F1FC5DDC6E7479BA45EC4` |
 | **Build command** | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` (27 sources, `-O2 -Wall -Wextra -Werror`, exit code `0`) |
 | **Toolchain** | `clang version 23.1.7`, `LLD 23.1.7`, `QEMU emulator version 11.2.0 (v11.2.0-12142-g6a538989ad)`, `git version 2.49.0.windows.1` ([tool-versions.txt](file:///c:/Users/sukun/Desktop/Documentation/R-OS/docs/tool-versions.txt)) |
 | **QEMU config** | `-machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial file:logs/day06_serial.log -no-reboot -device loader,file=build/ros.elf,cpu-num=0` |
@@ -24,7 +24,7 @@
 | Section | Address | Size | Flags | Purpose |
 | :--- | :---: | :---: | :---: | :--- |
 | `.text` | `0x40200000` | `0x006000` | `AX` | Boot entry, kernel, scheduler, context switch, `exception_vectors` (`0x40205800`) |
-| `.rodata` | `0x40206000` | `0x002053` | `AMS` | Read-only constants & log strings |
+| `.rodata` | `0x40206000` | `0x00210b` | `AMS` | Read-only constants & log strings |
 | `.data` | `0x40209000` | `0x00001c` | `WA` | Initialized data |
 | `.bss` | `0x40209020` | `0x009190` | `WA` | Zeroed data, bitmaps, `g_exc_scratch_x1` (`0x40209040`) |
 | `.stack` | `0x40213000` | `0x040000` | `WA` | 256 KiB boot/kernel stack (`__stack_top=0x40253000`) |
@@ -33,14 +33,26 @@
 
 ---
 
-## 2. Active `.exc_stack` Fix Verification
+## 2. Full Line-by-Line Bug Audit & Fixes Applied
 
-- **Fix applied:** Added nest-safe `enter_exc_stack` and `restore_frame_and_eret` in [vectors.S](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/vectors.S), replaced `pad` with `orig_sp` at offset `264` in [exception.h](file:///c:/Users/sukun/Desktop/Documentation/R-OS/include/exception.h), and added `exception_on_exc_stack()` / `exception_verify_stack_once()` in [exception.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/exception.c) & [interrupt.c](file:///c:/Users/sukun/Desktop/Documentation/R-OS/kernel/arch/arm64/interrupt.c).
-- **Observed runtime proofs ([day06_serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day06_serial.log)):**
-  - `EL0 trap`: `[R-OS] Exception stack active on EL0 trap (tf=0x40262EF0, orig_sp=0x40252EA0)`
-  - `IRQ`: `[R-OS] Exception stack active on IRQ (tf=0x40262EF0, orig_sp=0x40252FC0)`
-  - `Sync` (`brk #0`): `[R-OS] Exception stack active on Sync (tf=0x40262EF0, orig_sp=0x40252FA0)`
-- In all three paths, `tf = 0x40263000 - 272 = 0x40262EF0` (16-byte aligned inside `.exc_stack`) while `orig_sp` remained inside the boot stack (`0x40213000–0x40253000`) and was restored cleanly on `eret`.
+In addition to activating `.exc_stack` switching (`tf=0x40262EF0`), a full line-by-line review of all 27 sources identified and fixed these subtle edge cases and defensive gaps:
+
+1. **Fail-stop suite checks & race-free `wfi` (`kernel/core/main.c`, `memory/memory_test.{h,c}`):** Checked return values of `kernel_memory_test()`, `test_process_isolation_suite()`, and `test_threads_suite()` so the kernel halts instead of printing `subsystems ready` on failure; masked IRQs across the `kernel_ticks == seen_ticks` check before `wfi` to eliminate missed-wakeup windows.
+2. **NULL `prev` guard (`kernel/scheduler.c`):** Guarded `&prev->stack_pointer` when `prev == NULL` before calling `context_switch()`.
+3. **Unchecked `scheduler_enqueue()` & TCB scrubbing (`thread/thread.c`):** Rolled back `cur->state` to `THREAD_RUNNING` if `scheduler_enqueue()` fails in `thread_yield()`; scrubbed `id`, `saved_registers`, `entry`, `address_space`, `stack_base`, and kept `state = THREAD_TERMINATED` in `thread_destroy_reaped()` and `thread_create_named()` failure path.
+4. **39-bit canonical VA check & table rollback (`memory/page_table.c`):** Rejected `va >= (1ULL << 39)` (`T0SZ=25`) in `pt_map_page`, `pt_unmap_page`, and `pt_translate` to prevent `l1_index` aliasing; rolled back freshly allocated `L2`/`L3` tables if `pt_map_page` fails.
+5. **64-bit overflow & DTB size validation (`memory/page_allocator.c`, `memory/memory_map.c`):** Added `size > UINT64_MAX - start` checks before computing `start + size`, and bounded DTB `totalsize` to `[40, ROS_RAM_SIZE]`.
+6. **Hardware cache coherency & bounds (`tests/test_process_isolation.c`):** Added `dc cvau` cache-line cleaning (using `CTR_EL0.DminLine`) before `ic iallu` and `size <= PAGE_SIZE` bounds check before copying `EL0` test code.
+7. **Direct `BLOCKED` enqueue & `TERMINATED` checks (`tests/test_threads.c`):** Verified `scheduler_enqueue()` directly rejects a live `BLOCKED && in_use` thread (`Thread A`) and verified `g_thread_c->state == THREAD_TERMINATED`.
+8. **Exception stack alignment & restore safety (`kernel/arch/arm64/vectors.S`, `exception.c`, `drivers/uart/uart.c`):** Verified `orig_sp` is non-zero and 16-byte aligned; asserted `msr daifset, #0x2` before restoring `orig_sp` in `restore_frame_and_eret`; added `NULL` guard in `uart_puts()`.
+
+> **Hardware Note on `FAR_EL1` during `brk #0`:** `logs/day06_serial.log` shows `FAR_EL1 captured: 0x400000` on `brk #0` (`EC=0x3C`). That value is the residual address from the earlier Day 05 RO-code write abort — ARMv8 leaves `FAR_EL1` architecturally UNKNOWN for non-abort exceptions such as `brk #0`.
+
+### Active `.exc_stack` Runtime Proofs ([day06_serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day06_serial.log))
+- `EL0 trap`: `[R-OS] Exception stack active on EL0 trap (tf=0x40262EF0, orig_sp=0x40252EA0)`
+- `IRQ`: `[R-OS] Exception stack active on IRQ (tf=0x40262EF0, orig_sp=0x40252FC0)`
+- `Sync` (`brk #0`): `[R-OS] Exception stack active on Sync (tf=0x40262EF0, orig_sp=0x40252FA0)`
+- In all three paths, `tf = 0x40263000 - 272 = 0x40262EF0` (16-byte aligned inside `.exc_stack`) while `orig_sp` remained 16-byte aligned inside the boot stack (`0x40213000–0x40253000`) and was restored cleanly on `eret`.
 
 ---
 
@@ -54,13 +66,13 @@
 
 | Attempt | Result | Host-Observed Time | Attempt | Result | Host-Observed Time |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 01 | PASS | `2736.1 ms` | 06 | PASS | `2557.0 ms` |
-| 02 | PASS | `2488.6 ms` | 07 | PASS | `2536.5 ms` |
-| 03 | PASS | `2503.8 ms` | 08 | PASS | `2502.9 ms` |
-| 04 | PASS | `2470.8 ms` | 09 | PASS | `2534.7 ms` |
-| 05 | PASS | `2446.2 ms` | 10 | PASS | `2498.7 ms` |
+| 01 | PASS | `2521.8 ms` | 06 | PASS | `2479.3 ms` |
+| 02 | PASS | `2648.6 ms` | 07 | PASS | `2502.2 ms` |
+| 03 | PASS | `2482.9 ms` | 08 | PASS | `2547.0 ms` |
+| 04 | PASS | `2499.8 ms` | 09 | PASS | `2599.6 ms` |
+| 05 | PASS | `2475.6 ms` | 10 | PASS | `2577.7 ms` |
 
-- **Integrated Summary:** `10 / 10` passed | **Min:** `2446.2 ms` | **Median:** `2503.4 ms` | **Max:** `2736.1 ms`
+- **Integrated Summary:** `10 / 10` passed | **Min:** `2475.6 ms` | **Median:** `2512.0 ms` | **Max:** `2648.6 ms`
 
 ---
 

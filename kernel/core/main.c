@@ -39,13 +39,28 @@ void ros_kernel_main(void)
     memory_map_print();
     page_allocator_init();
     paging_init();
-    kernel_memory_test();
+    if (!kernel_memory_test()) {
+        uart_puts("[R-OS][KERNEL] ERROR: Memory tests failed; halting.\n");
+        while (1) {
+            __asm__ volatile("wfe");
+        }
+    }
 
     /* Protected EL0 user address spaces & hardware isolation suite */
-    test_process_isolation_suite();
+    if (!test_process_isolation_suite()) {
+        uart_puts("[R-OS][KERNEL] ERROR: User memory isolation suite failed; halting.\n");
+        while (1) {
+            __asm__ volatile("wfe");
+        }
+    }
 
     /* Cooperative kernel-thread lifecycle, ready queue & context-switching suite */
-    test_threads_suite();
+    if (!test_threads_suite()) {
+        uart_puts("[R-OS][KERNEL] ERROR: Thread lifecycle suite failed; halting.\n");
+        while (1) {
+            __asm__ volatile("wfe");
+        }
+    }
 
     /* Interrupt controller & ARM Generic Virtual Timer */
     gic_init();
@@ -57,9 +72,12 @@ void ros_kernel_main(void)
 
     unsigned long seen_ticks = 0UL;
     while (seen_ticks < 2UL) {
+        disable_irq();
         if (kernel_ticks == seen_ticks) {
+            /* On ARMv8, a pending masked IRQ still wakes WFI with zero missed-wakeup window. */
             __asm__ volatile("wfi");
         }
+        enable_irq();
         while (seen_ticks < kernel_ticks && seen_ticks < 2UL) {
             seen_ticks = kernel_ticks;
             uart_puts("[R-OS] Kernel execution resumed (tick=");

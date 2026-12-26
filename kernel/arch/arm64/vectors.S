@@ -121,7 +121,8 @@ g_exc_scratch_x1:
     ldp x6,  x7,  [sp, #48]
     ldp x4,  x5,  [sp, #32]
     ldp x2,  x3,  [sp, #16]
-    /* Restore interrupted SP before loading original x0, x1 from .exc_stack. */
+    /* Ensure IRQs remain masked while restoring interrupted SP and x0, x1. */
+    msr daifset, #0x2
     ldr x1, [sp, #264]
     mov x0, sp
     mov sp, x1

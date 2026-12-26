@@ -18,14 +18,32 @@ typedef struct {
     uint64_t pa_stack;
 } test_proc_t;
 
-static void copy_user_program(uint64_t dst_pa)
+static void sync_code_caches(uint64_t addr, uint64_t size)
+{
+    uint64_t ctr;
+    __asm__ volatile("mrs %0, CTR_EL0" : "=r"(ctr));
+    uint64_t line = 4ULL << ((ctr >> 16) & 0xFULL);
+    uint64_t start = addr & ~(line - 1ULL);
+    uint64_t end = addr + size;
+
+    for (uint64_t p = start; p < end; p += line) {
+        __asm__ volatile("dc cvau, %0" :: "r"(p) : "memory");
+    }
+    __asm__ volatile("dsb ish; ic iallu; dsb ish; isb" ::: "memory");
+}
+
+static bool copy_user_program(uint64_t dst_pa)
 {
     uint64_t size = (uint64_t)(uintptr_t)(el0_test_program_end - el0_test_program_start);
+    if (size == 0ULL || size > PAGE_SIZE) {
+        return false;
+    }
     uint8_t *dst = (uint8_t *)(uintptr_t)dst_pa;
     for (uint64_t i = 0ULL; i < size; i++) {
         dst[i] = el0_test_program_start[i];
     }
-    __asm__ volatile("dsb ish; ic iallu; isb" ::: "memory");
+    sync_code_caches(dst_pa, size);
+    return true;
 }
 
 static bool setup_process(test_proc_t *proc, const char *name, const char *label)
@@ -59,7 +77,11 @@ static bool setup_process(test_proc_t *proc, const char *name, const char *label
         return false;
     }
 
-    copy_user_program(proc->pa_code);
+    if (!copy_user_program(proc->pa_code)) {
+        address_space_destroy(proc->space);
+        proc->space = (address_space_t *)0;
+        return false;
+    }
 
     uart_puts("[R-OS][AS] ");
     uart_puts(label);
@@ -164,7 +186,7 @@ int test_process_isolation_suite(void)
 
     /* Test F: Execute protection — write a valid SVC #0 instruction into Data page (UXN=1) and jump to it */
     *(volatile uint32_t *)(uintptr_t)proc_a.pa_data = 0xD4000001U; /* svc #0 */
-    __asm__ volatile("dsb ish; ic iallu; isb" ::: "memory");
+    sync_code_caches(proc_a.pa_data, sizeof(uint32_t));
     address_space_switch(proc_a.space);
     int rc_exec = user_mode_run(USER_CODE_VA, user_sp, USER_OP_EXEC_ADDR, USER_DATA_VA, 0ULL);
     if (rc_exec == 1 && user_mode_last_fault_ec() == 0x20U && user_mode_last_fault_far() == USER_DATA_VA) {
