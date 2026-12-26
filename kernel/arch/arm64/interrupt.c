@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include "interrupt.h"
+#include "exception.h"
 #include "gic.h"
 #include "timer.h"
 #include "uart.h"
@@ -39,7 +40,7 @@ void ros_irq_handler(struct trap_frame *tf)
     unsigned int raw_iar;
     unsigned int irq_id;
 
-    (void)tf;
+    exception_verify_stack_once(tf, "IRQ");
 
     raw_iar = gic_acknowledge();
     irq_id = raw_iar & 0x3FFU;

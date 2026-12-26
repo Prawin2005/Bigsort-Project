@@ -75,7 +75,7 @@ SECTIONS
     {
         __exc_stack_bottom = .;
 
-        . += 0x10000; /* 64 KiB reserved exception stack */
+        . += 0x10000; /* 64 KiB active EL1 exception stack */
 
         . = ALIGN(4096);
 

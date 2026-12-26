@@ -19,7 +19,7 @@
 | **Thread yield** | `RUNNING -> READY` | `Thread A` and `Thread B` voluntarily transitioned `RUNNING -> READY` and re-entered the FIFO ready queue (`Thread yield: PASS`) | **PASS** |
 | **Thread block** | `RUNNING -> BLOCKED` | `Thread A` transitioned `RUNNING -> BLOCKED` and was removed from runnable scheduling (`Thread block: PASS`) | **PASS** |
 | **Thread wake** | `BLOCKED -> READY` | `Thread B` woke `Thread A` (`BLOCKED -> READY`), and `Thread A` subsequently resumed after wake (`Thread wake: PASS`) | **PASS** |
-| **Thread exit** | `RUNNING -> TERMINATED` | `Test thread`, `Thread A`, and `Thread B` exited cleanly (`RUNNING -> TERMINATED`); deferred reclamation freed all stacks (`free=130714`) (`Thread exit: PASS`) | **PASS** |
+| **Thread exit** | `RUNNING -> TERMINATED` | `Test thread`, `Thread A`, and `Thread B` exited cleanly (`RUNNING -> TERMINATED`); deferred reclamation freed all stacks (`free=130713`) (`Thread exit: PASS`) | **PASS** |
 | **Two-thread alternation** | Both execute | `Execution trace: ABCABABBAB (switches=10)` demonstrates alternating execution between `Thread A` and `Thread B` | **PASS** |
 | **Blocked thread exclusion** | Not scheduled | While `Thread A` was `BLOCKED`, `Thread B` ran and yielded, re-selecting `Thread B` without selecting `Thread A` | **PASS** |
 | **Terminated thread exclusion** | Never scheduled again | After `Test thread` (`C`) exited on its first run, it never reappeared in `ABCABABBAB`; invalid wake/enqueue transitions were rejected (`Invalid state transitions rejected: PASS`) | **PASS** |
@@ -54,22 +54,26 @@
   - `scheduler_finish_switch`: `0x402002b0`
   - `scheduler_start`: `0x402002f0`
   - `scheduler_schedule`: `0x40200360`
-  - `context_switch`: `0x402013a0`
-  - `switch_with_sentinels`: `0x402013ec`
-  - `thread_entry_trampoline`: `0x402014e4`
-  - `thread_bootstrap_enter`: `0x40203680`
-  - `exception_vectors`: `0x40205000`
-  - `__bss_start`: `0x40208020`
-  - `__page_tables_start`: `0x40262000`
-  - `__image_end`: `0x40266000`
+  - `context_switch`: `0x40201acc`
+  - `switch_with_sentinels`: `0x40201b18`
+  - `thread_entry_trampoline`: `0x40201c10`
+  - `thread_bootstrap_enter`: `0x40203db0`
+  - `exception_vectors`: `0x40205800`
+  - `__bss_start`: `0x40209020` (`g_exc_scratch_x1`: `0x40209040`)
+  - `__bss_end`: `0x402121b0`
+  - `__stack_bottom` / `__stack_top`: `0x40213000` / `0x40253000`
+  - `__exc_stack_bottom` / `__exc_stack_top`: `0x40253000` / `0x40263000`
+  - `__page_tables_start`: `0x40263000`
+  - `__image_end`: `0x40267000`
 - **Execution Trace Summary ([day06_serial.log](file:///c:/Users/sukun/Desktop/Documentation/R-OS/logs/day06_serial.log)):**
-  - `Thread A` (`id=1`), `Thread B` (`id=2`), `Test thread` (`id=3`) created with `free=130714` baseline.
+  - `Thread A` (`id=1`), `Thread B` (`id=2`), `Test thread` (`id=3`) created with `free=130713` baseline.
   - `Execution trace: ABCABABBAB (switches=10)` (`A` -> `B` -> `C` exit -> `A` -> `B` -> `A` block -> `B` -> `B` self-select while `A` blocked -> `B` wakes `A` -> `A` exit -> `B` exit -> bootstrap resume).
-  - Deferred reclamation confirmed zero page leak (`free=130714`).
+  - Deferred reclamation confirmed zero page leak (`free=130713`).
 - **Subsystem Regressions Passed in Same Boot:**
-  - Day 04 memory map (`131072` total, `358` reserved, `130714` free), live MMU (`SCTLR_EL1=0xC5183D`), allocation/release/invalid-free/exhaustion tests.
-  - Day 05 `EL0` user address spaces (`ASID=3, 4`), cross-process/kernel/execute/RO-code fault denials, `TTBR0_EL1` switching, and zero-leak cleanup (`free=130714`).
-  - Day 03 GICv2 Virtual Timer PPI `#27` ticks `1, 2, 3, 4` and controlled `EL1` `brk #0` (`EC=0x3C`, `ESR_EL1=0xF2000000`, `ELR_EL1=0x40201054`).
+  - Day 04 memory map (`131072` total, `359` reserved, `130713` free), live MMU (`SCTLR_EL1=0xC5183D`), allocation/release/invalid-free/exhaustion tests.
+  - Day 05 `EL0` user address spaces (`ASID=3, 4`), cross-process/kernel/execute/RO-code fault denials, `TTBR0_EL1` switching, and zero-leak cleanup (`free=130713`).
+  - Active `.exc_stack` (`0x40253000–0x40263000`) verified on all three entry paths (`tf=0x40262EF0`, 16-byte aligned): `EL0 trap` (`orig_sp=0x40252EA0`), `IRQ` (`orig_sp=0x40252FC0`), and `Sync` (`orig_sp=0x40252FA0`).
+  - Day 03 GICv2 Virtual Timer PPI `#27` ticks `1–7` and controlled `EL1` `brk #0` (`EC=0x3C`, `ESR_EL1=0xF2000000`, `ELR_EL1=0x40201774`).
 
 ---
 

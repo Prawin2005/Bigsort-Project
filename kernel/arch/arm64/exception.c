@@ -5,8 +5,11 @@
 #include "uart.h"
 
 extern void exception_vectors(void);
+extern char __exc_stack_bottom[];
+extern char __exc_stack_top[];
 
 static volatile int g_expect_test_brk = 0;
+static volatile int g_exc_stack_logged_mask = 0;
 static volatile uint64_t g_last_user_result = 0ULL;
 static volatile uint32_t g_last_fault_ec = 0U;
 static volatile uint64_t g_last_fault_far = 0ULL;
@@ -61,6 +64,49 @@ uint64_t exception_read_vbar(void)
     uint64_t value;
     __asm__ volatile("mrs %0, VBAR_EL1" : "=r"(value));
     return value;
+}
+
+int exception_on_exc_stack(uint64_t addr)
+{
+    uint64_t bot = (uint64_t)(uintptr_t)__exc_stack_bottom;
+    uint64_t top = (uint64_t)(uintptr_t)__exc_stack_top;
+    return (addr >= bot && addr < top) ? 1 : 0;
+}
+
+void exception_verify_stack_once(const struct trap_frame *tf, const char *path_name)
+{
+    int bit = 0;
+    uint64_t frame_addr = (uint64_t)(uintptr_t)tf;
+
+    if (path_name[0] == 'I') {
+        bit = 1;
+    } else if (path_name[0] == 'S') {
+        bit = 2;
+    } else if (path_name[0] == 'E') {
+        bit = 4;
+    }
+
+    if (!exception_on_exc_stack(frame_addr) || (frame_addr & 0xFULL) != 0ULL) {
+        uart_puts("[R-OS] ERROR: Exception stack check failed on ");
+        uart_puts(path_name);
+        uart_puts(" (tf=");
+        uart_put_hex64(frame_addr);
+        uart_puts(")\n");
+        while (1) {
+            __asm__ volatile("wfe");
+        }
+    }
+
+    if (bit != 0 && (g_exc_stack_logged_mask & bit) == 0) {
+        g_exc_stack_logged_mask |= bit;
+        uart_puts("[R-OS] Exception stack active on ");
+        uart_puts(path_name);
+        uart_puts(" (tf=");
+        uart_put_hex64(frame_addr);
+        uart_puts(", orig_sp=");
+        uart_put_hex64(tf->orig_sp);
+        uart_puts(")\n");
+    }
 }
 
 static const char *decode_exception_class(unsigned int ec)
@@ -138,6 +184,7 @@ void ros_sync_handler(struct trap_frame *tf)
     uint64_t far  = read_far();
     unsigned int ec = (unsigned int)((esr >> 26) & 0x3FU);
 
+    exception_verify_stack_once(tf, "Sync");
     uart_puts("[R-OS] Synchronous exception received\n");
     print_exception_registers(esr, elr, spsr, far);
 
@@ -161,6 +208,8 @@ void ros_lower_el_sync_handler(struct trap_frame *tf)
     uint64_t esr = read_esr();
     uint64_t far = read_far();
     uint32_t ec  = (uint32_t)((esr >> 26) & 0x3FU);
+
+    exception_verify_stack_once(tf, "EL0 trap");
 
     if (ec == 0x15U) {
         /* Normal completion syscall (SVC #0) from EL0 test code. */

@@ -36,7 +36,49 @@ exception_vectors:
     ventry unsup_slot_15   /* 0x780: SError */
 .size exception_vectors, . - exception_vectors
 
+.section .bss
+.balign 8
+g_exc_scratch_x1:
+    .quad 0
+
 .section .text
+
+/*
+ * Pivot SP onto the dedicated 64 KiB .exc_stack unless this exception is
+ * already nested on .exc_stack. Allocates the 272-byte trap frame, saves the
+ * interrupted SP at [sp, #264], and stores original x0, x1 at [sp, #0].
+ * Runs with DAIF masked by hardware on exception entry (single-core EL1h).
+ */
+.macro enter_exc_stack
+    msr  tpidr_el1, x0
+    adrp x0, g_exc_scratch_x1
+    add  x0, x0, :lo12:g_exc_scratch_x1
+    str  x1, [x0]
+
+    mov  x0, sp
+    adrp x1, __exc_stack_bottom
+    add  x1, x1, :lo12:__exc_stack_bottom
+    cmp  x0, x1
+    b.lo 1f
+    adrp x1, __exc_stack_top
+    add  x1, x1, :lo12:__exc_stack_top
+    cmp  x0, x1
+    b.lo 2f
+1:
+    adrp x1, __exc_stack_top
+    add  x1, x1, :lo12:__exc_stack_top
+    mov  sp, x1
+2:
+    sub  sp, sp, #272
+    str  x0, [sp, #264]
+
+    mrs  x0, tpidr_el1
+    msr  tpidr_el1, xzr
+    adrp x1, g_exc_scratch_x1
+    add  x1, x1, :lo12:g_exc_scratch_x1
+    ldr  x1, [x1]
+    stp  x0, x1, [sp, #0]
+.endm
 
 /* Save x2..x30, ELR_EL1, SPSR_EL1 after x0,x1 are already saved at [sp,#0]. */
 .macro save_rest_of_frame
@@ -79,15 +121,17 @@ exception_vectors:
     ldp x6,  x7,  [sp, #48]
     ldp x4,  x5,  [sp, #32]
     ldp x2,  x3,  [sp, #16]
-    ldp x0,  x1,  [sp, #0]
-    add sp, sp, #272
+    /* Restore interrupted SP before loading original x0, x1 from .exc_stack. */
+    ldr x1, [sp, #264]
+    mov x0, sp
+    mov sp, x1
+    ldp x0, x1, [x0, #0]
     eret
 .endm
 
 .balign 4
 sync_el1h_entry:
-    sub sp, sp, #272
-    stp x0, x1, [sp, #0]
+    enter_exc_stack
     save_rest_of_frame
     mov x0, sp
     bl ros_sync_handler
@@ -95,8 +139,7 @@ sync_el1h_entry:
 
 .balign 4
 irq_el1h_entry:
-    sub sp, sp, #272
-    stp x0, x1, [sp, #0]
+    enter_exc_stack
     save_rest_of_frame
     mov x0, sp
     bl ros_irq_handler
@@ -104,8 +147,7 @@ irq_el1h_entry:
 
 .balign 4
 sync_el0_entry:
-    sub sp, sp, #272
-    stp x0, x1, [sp, #0]
+    enter_exc_stack
     save_rest_of_frame
     mov x0, sp
     bl ros_lower_el_sync_handler
@@ -113,8 +155,7 @@ sync_el0_entry:
 
 .macro def_unsup_slot id
 unsup_slot_\id:
-    sub sp, sp, #272
-    stp x0, x1, [sp, #0]
+    enter_exc_stack
     mov x1, #\id
     b unsup_common
 .endm
