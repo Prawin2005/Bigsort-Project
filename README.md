@@ -20,7 +20,7 @@ cd /mnt/c/Users/sukun/Desktop/Documentation/E01_ARM64_Lab
    ```
 
 ## Verified Artifacts & Documentation
-- Report & Full Procedure: [E01_Reproducible_ARM64_Lab_Documentation.md](file:///c:/Users/sukun/Desktop/Documentation/E01_ARM64_Lab/E01_Reproducible_ARM64_Lab_Documentation.md)
-- Pinned Versions: [logs/versions.txt](file:///c:/Users/sukun/Desktop/Documentation/E01_ARM64_Lab/logs/versions.txt)
-- Serial Boot Log: [logs/serial.log](file:///c:/Users/sukun/Desktop/Documentation/E01_ARM64_Lab/logs/serial.log)
-- Initial Blocker History: [logs/blocker_report.txt](file:///c:/Users/sukun/Desktop/Documentation/E01_ARM64_Lab/logs/blocker_report.txt)
+- Report & Full Procedure: [E01_Reproducible_ARM64_Lab_Documentation.md](./E01_Reproducible_ARM64_Lab_Documentation.md)
+- Pinned Versions: [logs/versions.txt](./logs/versions.txt)
+- Serial Boot Log: [logs/serial.log](./logs/serial.log)
+- Initial Blocker History: [logs/blocker_report.txt](./logs/blocker_report.txt)

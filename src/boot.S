@@ -4,21 +4,26 @@
 .global _start
 
 _start:
-    /* Park secondary cores (MPIDR_EL1 affinity bits [1:0] != 0) */
+    /* Mask interrupts during early startup */
+    msr daifset, #0xf
+
+    /* Park secondary cores (MPIDR_EL1 affinity bits [7:0] != 0) */
     mrs x0, mpidr_el1
     and x0, x0, #0xFF
     cbnz x0, secondary_park
 
-    /* Set up stack pointer */
+    /* Set up 16-byte aligned stack pointer and clear frame pointer */
     ldr x1, =_stack_top
+    and x1, x1, #-16
     mov sp, x1
+    mov x29, xzr
 
-    /* Clear .bss section */
+    /* Clear .bss section (unsigned comparison; __bss_end is 16-byte aligned in link.ld) */
     ldr x1, =__bss_start
     ldr x2, =__bss_end
 bss_clear:
     cmp x1, x2
-    b.ge bss_done
+    b.hs bss_done
     str xzr, [x1], #8
     b bss_clear
 bss_done:

@@ -16,6 +16,9 @@ static void uart_putc(char c) {
 }
 
 static void uart_puts(const char *s) {
+    if (s == (const char *)0) {
+        return;
+    }
     while (*s != '\0') {
         if (*s == '\n') {
             uart_putc('\r');
