@@ -3,6 +3,8 @@
 #include "uart.h"
 
 static unsigned long g_timer_interval = 0UL;
+static unsigned long g_timer_freq = 0UL;
+static int g_timer_quiet = 0;
 
 unsigned long timer_frequency(void)
 {
@@ -18,10 +20,50 @@ uint64_t timer_read_counter(void)
     return count;
 }
 
+uint64_t timer_ticks_to_us(uint64_t ticks)
+{
+    uint64_t freq = (g_timer_freq != 0UL) ? (uint64_t)g_timer_freq : (uint64_t)timer_frequency();
+    if (freq == 0ULL) {
+        return 0ULL;
+    }
+    uint64_t whole = ticks / freq;
+    uint64_t rem = ticks % freq;
+    return (whole * 1000000ULL) + ((rem * 1000000ULL) / freq);
+}
+
 void timer_set(unsigned long ticks)
 {
     __asm__ volatile("msr CNTV_TVAL_EL0, %0" : : "r"(ticks));
     __asm__ volatile("isb");
+}
+
+void timer_set_interval_ticks(unsigned long ticks)
+{
+    if (ticks == 0UL) {
+        return;
+    }
+    g_timer_interval = ticks;
+    timer_set(g_timer_interval);
+}
+
+void timer_set_quantum_ms(uint32_t quantum_ms)
+{
+    unsigned long freq = (g_timer_freq != 0UL) ? g_timer_freq : timer_frequency();
+    if (freq == 0UL || quantum_ms == 0U) {
+        return;
+    }
+    g_timer_freq = freq;
+    unsigned long ticks = (unsigned long)(((uint64_t)freq * (uint64_t)quantum_ms) / 1000ULL);
+    if (ticks == 0UL) {
+        ticks = 1UL;
+    }
+    g_timer_interval = ticks;
+    timer_set(g_timer_interval);
+}
+
+void timer_quiet_mode(int enabled)
+{
+    g_timer_quiet = enabled;
 }
 
 void timer_rearm(void)
@@ -46,21 +88,30 @@ void timer_init(void)
 {
     unsigned long freq;
 
-    uart_puts("[R-OS] Generic Timer initialization\n");
+    if (!g_timer_quiet) {
+        uart_puts("[R-OS] Generic Timer initialization\n");
+    }
 
     freq = timer_frequency();
-    uart_puts("[R-OS] Timer frequency detected: ");
-    uart_put_u64((uint64_t)freq);
-    uart_puts(" Hz\n");
+    g_timer_freq = freq;
+    if (!g_timer_quiet) {
+        uart_puts("[R-OS] Timer frequency detected: ");
+        uart_put_u64((uint64_t)freq);
+        uart_puts(" Hz\n");
+    }
 
     /* 1-second interval for clear first interrupt verification. */
     g_timer_interval = freq;
-    uart_puts("[R-OS] Timer interval configured: ");
-    uart_put_u64((uint64_t)g_timer_interval);
-    uart_puts(" ticks (1 s)\n");
+    if (!g_timer_quiet) {
+        uart_puts("[R-OS] Timer interval configured: ");
+        uart_put_u64((uint64_t)g_timer_interval);
+        uart_puts(" ticks (1 s)\n");
+    }
 
     timer_set(g_timer_interval);
     timer_enable();
 
-    uart_puts("[R-OS] Virtual Timer enabled\n");
+    if (!g_timer_quiet) {
+        uart_puts("[R-OS] Virtual Timer enabled\n");
+    }
 }

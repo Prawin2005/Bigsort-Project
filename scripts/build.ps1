@@ -29,6 +29,7 @@ $Flags = @(
     "-Werror",
     "-I", "drivers/uart",
     "-I", "include",
+    "-I", "kernel",
     "-I", "memory",
     "-I", "thread",
     "-I", "tests"
@@ -39,6 +40,8 @@ $Sources = @(
     @{ Source = "kernel/core/boot.c";              Output = "build/boot.o" },
     @{ Source = "kernel/core/main.c";              Output = "build/main.o" },
     @{ Source = "kernel/scheduler.c";              Output = "build/scheduler.o" },
+    @{ Source = "kernel/scheduler_policy.c";       Output = "build/scheduler_policy.o" },
+    @{ Source = "kernel/scheduler_telemetry.c";    Output = "build/scheduler_telemetry.o" },
     @{ Source = "drivers/uart/uart.c";             Output = "build/uart.o" },
     @{ Source = "kernel/arch/arm64/vectors.S";     Output = "build/vectors.o" },
     @{ Source = "kernel/arch/arm64/user_mode.S";   Output = "build/user_mode.o" },
@@ -61,7 +64,10 @@ $Sources = @(
     @{ Source = "tests/test_address_space.c";      Output = "build/test_address_space.o" },
     @{ Source = "tests/test_memory_permissions.c"; Output = "build/test_memory_permissions.o" },
     @{ Source = "tests/test_process_isolation.c";  Output = "build/test_process_isolation.o" },
-    @{ Source = "tests/test_threads.c";            Output = "build/test_threads.o" }
+    @{ Source = "tests/test_threads.c";            Output = "build/test_threads.o" },
+    @{ Source = "tests/scheduler_test.c";          Output = "build/scheduler_test.o" },
+    @{ Source = "tests/preemption_test.c";         Output = "build/preemption_test.o" },
+    @{ Source = "tests/workload_test.c";           Output = "build/workload_test.o" }
 )
 
 $Objects = @()

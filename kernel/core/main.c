@@ -10,6 +10,7 @@
 #include "memory_test.h"
 #include "day05_tests.h"
 #include "day06_tests.h"
+#include "day07_tests.h"
 
 void ros_kernel_main(void)
 {
@@ -62,8 +63,15 @@ void ros_kernel_main(void)
         }
     }
 
-    /* Interrupt controller & ARM Generic Virtual Timer */
-    gic_init();
+    /* Day 07 deterministic preemptive Round-Robin scheduler (10 ms quantum) */
+    if (!test_day07_scheduler_suite()) {
+        uart_puts("[R-OS][KERNEL] ERROR: Day 07 scheduler suite failed; halting.\n");
+        while (1) {
+            __asm__ volatile("wfe");
+        }
+    }
+
+    /* Day 03 timer regression (1-second heartbeat) & controlled BRK #0 check */
     timer_init();
     enable_irq();
     uart_puts("[R-OS] IRQ enabled\n");
@@ -98,7 +106,7 @@ void ros_kernel_main(void)
         }
     }
 
-    uart_puts("[R-OS][KERNEL] Microkernel memory, isolation, thread, exception, and timer subsystems ready\n");
+    uart_puts("[R-OS][KERNEL] Microkernel memory, isolation, thread, scheduler, exception, and timer subsystems ready\n");
 
     enable_irq();
     while (1) {

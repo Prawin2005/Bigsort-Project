@@ -1,10 +1,10 @@
-# R OS — Independent ARM64 Microkernel (Days 01–06 Verified)
+# R OS — Independent ARM64 Microkernel (Days 01–07 Verified)
 
 **Project:** R OS — Security-First Independent Agentic Microkernel Operating System  
-**Milestones Completed:** E01 (Boot, Exceptions & Timer) + E02 (Memory, EL0 Isolation & Threads)  
+**Milestones Completed:** E01 (Boot, Exceptions & Timer) + E02 (Memory, EL0 Isolation, Threads & Deterministic Preemptive Scheduling)  
 **Host OS:** Windows 10/11 (native PowerShell, LLVM/Clang 23.1.7, LLD 23.1.7, QEMU 11.2.0 — no WSL/Linux required)  
 **Target:** `aarch64-none-elf` on QEMU `virt` (`gic-version=2`, `cortex-a57`, 1 CPU, 512 MiB RAM, PL011 UART0 `@ 0x09000000`)  
-**Status:** **34 / 34 Checklist Items & 7 / 7 Critical Invariants Verified** (tag `day01-06-hardened`)
+**Status:** **Days 01–07 Verified** (latest tag `day07-baseline`)
 
 ---
 
@@ -19,6 +19,7 @@
 | **05** | E02 — User Address Spaces | `day05-baseline` | Independent `EL0` spaces (`ASID=3, 4`), `TTBR0_EL1` switch, hardware-enforced cross-process/kernel/NX/RO denials | [Day 05 Report](./docs/day05-address-space-report.md) · [Log](./logs/day05_serial.log) |
 | **06** | E02 — Threads & Scheduler | `day06-baseline` | TCB (`MAX_THREADS=16`), FIFO ready queue, 96-byte AAPCS64 `context_switch.S`, yield/block/wake/exit, deferred stack reap | [Day 06 Report](./docs/day06-thread-scheduler-report.md) · [Log](./logs/day06_serial.log) |
 | **Audit** | E02 — Hardening & Full Audit | `day01-06-hardened` | Active `.exc_stack` (`EL0 trap`, `IRQ`, `Sync`), 10 edge-case hardening fixes, 10/10 integrated cold boots, SHA-256 | [Consolidated Audit](./docs/day01-06-audit.md) · [Versions](./docs/tool-versions.txt) |
+| **07** | E02 — Deterministic CPU Scheduling | `day07-baseline` | 10 ms preemptive Round-Robin, idle thread, policy gate, telemetry ring, T1/T2/T3 5-run CSV benchmark | [Day 07 Report](./docs/day07-scheduler-report.md) · [Trace](./logs/day07_scheduler_trace.log) · [CSV](./logs/day07_baseline_results.csv) |
 
 ---
 
@@ -57,9 +58,9 @@ llvm-nm -n .\build\ros.elf
 llvm-objdump -d .\build\ros.elf
 ```
 
-- **Verified build:** 27 source files compiled with `-O2 -Wall -Wextra -Werror` (**0 warnings, 0 errors**).
-- **Load address note:** QEMU `11.2.0` (`-machine virt`) reserves `0x40000000–0x40100000` for its generated DTB, so [arch/arm64/linker.ld](./arch/arm64/linker.ld) links `R-OS` at **`0x40200000`** (`0x40200000–0x40267000`).
-- **Verified `build/ros.elf` (`day01-06-hardened`):** `113,800` bytes | SHA-256: `7AF833CDB1E366BCD210C214EBE603450B24EF08309F1FC5DDC6E7479BA45EC4`.
+- **Verified build:** 32 source files compiled with `-O2 -Wall -Wextra -Werror` (**0 warnings, 0 errors**).
+- **Load address note:** QEMU `11.2.0` (`-machine virt`) reserves `0x40000000–0x40100000` for its generated DTB, so [arch/arm64/linker.ld](./arch/arm64/linker.ld) links `R-OS` at **`0x40200000`** (`0x40200000–0x4026C000`).
+- **Verified `build/ros.elf` (`day07-baseline`):** `129,808` bytes | SHA-256: `FC94DF75C97DF6BDBD0D56DCB5B5734006F7957E9D349E34F7EB53DF16A67C7A`.
 
 ---
 
@@ -116,7 +117,7 @@ Each day is tagged so your team can check out and run any single day independent
 | **Day 04** | `git checkout day04-baseline` | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` | `& "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial stdio -no-reboot -device loader,file=build/ros.elf,cpu-num=0` | [day04_serial.log](./logs/day04_serial.log) |
 | **Day 05** | `git checkout day05-baseline` | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` | `& "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial stdio -no-reboot -device loader,file=build/ros.elf,cpu-num=0` | [day05_serial.log](./logs/day05_serial.log) |
 | **Day 06** | `git checkout day06-baseline` | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` | `& "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial stdio -no-reboot -device loader,file=build/ros.elf,cpu-num=0` | [day06_serial.log](./logs/day06_serial.log) |
-| **Final** | `git checkout main` (`day01-06-hardened`) | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` | `& "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial stdio -no-reboot -device loader,file=build/ros.elf,cpu-num=0` | [day06_serial.log](./logs/day06_serial.log) |
+| **Final** | `git checkout main` (`day07-baseline`) | `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` | `& "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial stdio -no-reboot -device loader,file=build/ros.elf,cpu-num=0` | [day07_scheduler_trace.log](./logs/day07_scheduler_trace.log) |
 
 > **Archive Note:** An earlier WSL2/GCC E01 prototype lab (`E01_ARM64_Lab`) is preserved untouched under Git tag `archive-e01-wsl2-lab` (original tag `e01-baseline`). All active `R-OS` development lives on `main`.
 
