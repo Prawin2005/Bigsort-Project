@@ -4,6 +4,7 @@
 #include "scheduler_policy.h"
 #include "scheduler_telemetry.h"
 #include "thread_context.h"
+#include "ipc.h"
 #include "interrupt.h"
 #include "timer.h"
 #include "uart.h"
@@ -16,6 +17,7 @@ static thread_t *g_idle = (thread_t *)0;
 static thread_t *g_last_out = (thread_t *)0;
 static uint64_t g_switch_count = 0ULL;
 static int g_preempt_mode = 0;
+static int g_rearm_on_voluntary = 1;
 static int g_quiet = 0;
 
 static void idle_thread_entry(void)
@@ -76,6 +78,13 @@ void scheduler_set_preempt_mode(int enabled)
 {
     uint64_t flags = irq_save_disable();
     g_preempt_mode = enabled;
+    irq_restore(flags);
+}
+
+void scheduler_set_rearm_on_voluntary(int enabled)
+{
+    uint64_t flags = irq_save_disable();
+    g_rearm_on_voluntary = enabled;
     irq_restore(flags);
 }
 
@@ -268,8 +277,8 @@ void scheduler_schedule(void)
 
     uint64_t *old_sp = (prev != (thread_t *)0) ? &prev->stack_pointer : (uint64_t *)0;
 
-    /* Give the newly selected thread a full 10 ms quantum on voluntary switch. */
-    if (g_preempt_mode) {
+    /* Give the newly selected thread a full 10 ms quantum when enabled (Day 07 baseline). */
+    if (g_preempt_mode && g_rearm_on_voluntary) {
         timer_rearm();
     }
 
@@ -293,6 +302,7 @@ void scheduler_irq_tick(struct trap_frame *tf)
 
     uint64_t now = timer_read_counter();
     thread_check_timed_wakeups(now);
+    ipc_check_timeouts(now);
 
     thread_t *prev = g_current;
     uint32_t qlen = thread_queue_count();

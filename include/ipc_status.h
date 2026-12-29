@@ -1,0 +1,22 @@
+#ifndef ROS_IPC_STATUS_H
+#define ROS_IPC_STATUS_H
+
+typedef enum {
+    ROS_IPC_OK = 0,
+    ROS_IPC_INVALID_HANDLE,
+    ROS_IPC_PERMISSION_DENIED,
+    ROS_IPC_MESSAGE_TOO_LARGE,
+    ROS_IPC_INVALID_MESSAGE,
+    ROS_IPC_UNSUPPORTED_VERSION,
+    ROS_IPC_QUEUE_FULL,
+    ROS_IPC_WOULD_BLOCK,
+    ROS_IPC_TIMEOUT,
+    ROS_IPC_CANCELLED,
+    ROS_IPC_ENDPOINT_CLOSED,
+    ROS_IPC_NO_MEMORY,
+    ROS_IPC_INVALID_STATE
+} ros_ipc_status_t;
+
+const char *ros_ipc_status_name(ros_ipc_status_t status);
+
+#endif

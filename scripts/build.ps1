@@ -42,6 +42,12 @@ $Sources = @(
     @{ Source = "kernel/scheduler.c";              Output = "build/scheduler.o" },
     @{ Source = "kernel/scheduler_policy.c";       Output = "build/scheduler_policy.o" },
     @{ Source = "kernel/scheduler_telemetry.c";    Output = "build/scheduler_telemetry.o" },
+    @{ Source = "kernel/ipc/ipc_queue.c";          Output = "build/ipc_queue.o" },
+    @{ Source = "kernel/ipc/ipc_message.c";        Output = "build/ipc_message.o" },
+    @{ Source = "kernel/ipc/ipc_permission.c";     Output = "build/ipc_permission.o" },
+    @{ Source = "kernel/ipc/ipc_timeout.c";        Output = "build/ipc_timeout.o" },
+    @{ Source = "kernel/ipc/ipc_endpoint.c";       Output = "build/ipc_endpoint.o" },
+    @{ Source = "kernel/ipc/ipc_request_reply.c";  Output = "build/ipc_request_reply.o" },
     @{ Source = "drivers/uart/uart.c";             Output = "build/uart.o" },
     @{ Source = "kernel/arch/arm64/vectors.S";     Output = "build/vectors.o" },
     @{ Source = "kernel/arch/arm64/user_mode.S";   Output = "build/user_mode.o" },
@@ -67,7 +73,8 @@ $Sources = @(
     @{ Source = "tests/test_threads.c";            Output = "build/test_threads.o" },
     @{ Source = "tests/scheduler_test.c";          Output = "build/scheduler_test.o" },
     @{ Source = "tests/preemption_test.c";         Output = "build/preemption_test.o" },
-    @{ Source = "tests/workload_test.c";           Output = "build/workload_test.o" }
+    @{ Source = "tests/workload_test.c";           Output = "build/workload_test.o" },
+    @{ Source = "tests/test_ipc.c";                Output = "build/test_ipc.o" }
 )
 
 $Objects = @()

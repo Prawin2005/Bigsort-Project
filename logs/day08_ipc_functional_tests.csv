@@ -1,0 +1,23 @@
+test_id,test_case,result
+IPC-01,Create endpoint,PASS
+IPC-02,Valid client sends request,PASS
+IPC-03,Server receives request,PASS
+IPC-04,Server replies,PASS
+IPC-05,Request ID validation,PASS
+IPC-06,Payload at 256-byte limit,PASS
+IPC-07,Payload exceeds limit,PASS
+IPC-08,Unsupported version,PASS
+IPC-09,Unknown message type,PASS
+IPC-10,Unauthorized sender,PASS
+IPC-11,Unauthorized receiver,PASS
+IPC-12,Queue full,PASS
+IPC-13,Queue empty,PASS
+IPC-14,Request exceeds deadline,PASS
+IPC-15,Cancel pending request,PASS
+IPC-16,Endpoint closes during wait,PASS
+IPC-17,Wrong response request ID,PASS
+IPC-18,Repeated transactions,PASS
+IPC-19,Client/server block and wake,PASS
+IPC-20,Message arrival races timeout,PASS
+IPC-ISO,EL0 buffer and cross-process validation,PASS
+IPC-CONC,3-thread Client A/B and Server concurrency,PASS

@@ -5,6 +5,7 @@
 #include "thread_queue.h"
 #include "scheduler.h"
 #include "scheduler_telemetry.h"
+#include "ipc.h"
 #include "interrupt.h"
 #include "timer.h"
 #include "page_allocator.h"
@@ -495,6 +496,7 @@ void thread_exit(void)
         uart_puts(" exiting\n");
     }
 
+    ipc_cleanup_thread(cur->id);
     cur->state = THREAD_TERMINATED;
     cur->reap_pending = true;
     scheduler_remove(cur);

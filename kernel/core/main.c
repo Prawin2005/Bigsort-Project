@@ -11,6 +11,7 @@
 #include "day05_tests.h"
 #include "day06_tests.h"
 #include "day07_tests.h"
+#include "day08_tests.h"
 
 void ros_kernel_main(void)
 {
@@ -71,6 +72,14 @@ void ros_kernel_main(void)
         }
     }
 
+    /* Day 08 typed IPC endpoints, permissions, deadlines, RPC & 5x1000 benchmark */
+    if (!test_day08_ipc_suite()) {
+        uart_puts("[R-OS][KERNEL] ERROR: Day 08 IPC suite failed; halting.\n");
+        while (1) {
+            __asm__ volatile("wfe");
+        }
+    }
+
     /* Day 03 timer regression (1-second heartbeat) & controlled BRK #0 check */
     timer_init();
     enable_irq();
@@ -106,7 +115,7 @@ void ros_kernel_main(void)
         }
     }
 
-    uart_puts("[R-OS][KERNEL] Microkernel memory, isolation, thread, scheduler, exception, and timer subsystems ready\n");
+    uart_puts("[R-OS][KERNEL] Microkernel memory, isolation, thread, scheduler, IPC, exception, and timer subsystems ready\n");
 
     enable_irq();
     while (1) {

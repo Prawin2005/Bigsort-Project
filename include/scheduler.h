@@ -15,6 +15,7 @@ void scheduler_irq_tick(struct trap_frame *tf);
 void scheduler_reap_terminated(void);
 void scheduler_finish_switch(void);
 void scheduler_set_preempt_mode(int enabled);
+void scheduler_set_rearm_on_voluntary(int enabled);
 int scheduler_preempt_active(void);
 int scheduler_is_quiet(void);
 void scheduler_set_quiet(int quiet);
