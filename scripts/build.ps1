@@ -1,3 +1,9 @@
+param(
+    [ValidateSet("NONE", "F01", "F02", "F03", "F04")]
+    [string]$FaultCase = "NONE",
+    [string]$OutElf = "build/ros.elf"
+)
+
 $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
@@ -35,9 +41,15 @@ $Flags = @(
     "-I", "tests"
 )
 
+if ($FaultCase -ne "NONE") {
+    $Flags += "-DROS_FAULT_INJECT_$FaultCase"
+    Write-Host "[BUILD] Test-only fault injection enabled: $FaultCase"
+}
+
 $Sources = @(
     @{ Source = "boot/entry.S";                    Output = "build/entry.o" },
     @{ Source = "kernel/core/boot.c";              Output = "build/boot.o" },
+    @{ Source = "kernel/core/fault_report.c";      Output = "build/fault_report.o" },
     @{ Source = "kernel/core/main.c";              Output = "build/main.o" },
     @{ Source = "kernel/scheduler.c";              Output = "build/scheduler.o" },
     @{ Source = "kernel/scheduler_policy.c";       Output = "build/scheduler_policy.o" },
@@ -87,17 +99,17 @@ foreach ($Item in $Sources) {
     $Objects += $Item.Output
 }
 
-Write-Host "[LINK] Creating R OS ELF image"
+Write-Host "[LINK] Creating R OS ELF image: $OutElf"
 
 & $LLD `
     -T arch/arm64/linker.ld `
     -nostdlib `
     -static `
-    -o build/ros.elf `
+    -o $OutElf `
     @Objects
 
 if ($LASTEXITCODE -ne 0) {
     throw "Linking failed"
 }
 
-Write-Host "[SUCCESS] R OS ELF image created"
+Write-Host "[SUCCESS] R OS ELF image created: $OutElf"

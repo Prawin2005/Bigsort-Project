@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include "exception.h"
+#include "fault_report.h"
 #include "user_mode.h"
 #include "address_space.h"
 #include "uart.h"
@@ -200,6 +201,15 @@ void ros_sync_handler(struct trap_frame *tf)
     }
 
     /* Never treat kernel-mode page faults as ordinary user violations. */
+#ifdef ROS_FAULT_INJECT_F02
+    ros_report_fault_event("EXCEPTION", "CPU_EL1", decode_exception_class(ec),
+                           "F-02", elr, esr, "SAFE_HALT",
+                           "Controlled unarmed EL1 synchronous exception");
+#else
+    ros_report_fault_event("EXCEPTION", "CPU_EL1", decode_exception_class(ec),
+                           "EL1_SYNC", elr, esr, "SAFE_HALT",
+                           "Unhandled EL1 synchronous exception");
+#endif
     uart_puts("[R-OS] Fatal unhandled kernel synchronous exception; halting.\n");
     while (1) {
         __asm__ volatile("wfe");

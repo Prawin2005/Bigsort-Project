@@ -1,0 +1,23 @@
+
+[R-OS][BOOT] Entry reached
+[R-OS][BOOT] Stack initialized
+[R-OS][BOOT] BSS initialized
+[R-OS][BOOT] Serial console initialized
+[R-OS][BOOT] Handoff to kernel startup
+[R-OS][KERNEL] Kernel startup reached
+[R-OS][KERNEL] ARM64 execution confirmed
+[R-OS][KERNEL] Current EL: 1 (CurrentEL=0x4)
+[R-OS] Exception vector initialization
+[R-OS] VBAR_EL1 configured: 0x4020D800
+[R-OS] Exception vectors installed
+[R-OS][TEST] Injecting F-02 controlled unarmed EL1 breakpoint
+[R-OS] Exception stack active on Sync (tf=0x40272EF0, orig_sp=0x40262FD0)
+[R-OS] Synchronous exception received
+[R-OS] ESR_EL1 captured: 0xF2000000
+[R-OS] ELR_EL1 captured: 0x4020026C
+[R-OS] SPSR_EL1 captured: 0x600003C5
+[R-OS] FAR_EL1 captured: 0x0
+[R-OS] Exception EC: 0x3C
+[R-OS] Classification: Breakpoint
+[R-OS][FAULT_EVENT] event=EXCEPTION subsystem=CPU_EL1 class=Breakpoint id=F-02 addr=0x4020026C reg=0xF2000000 action=SAFE_HALT detail=Controlled unarmed EL1 synchronous exception
+[R-OS] Fatal unhandled kernel synchronous exception; halting.

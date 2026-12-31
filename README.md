@@ -1,10 +1,10 @@
-# R OS — Independent ARM64 Microkernel (Days 01–09 Verified)
+# R OS — Independent ARM64 Microkernel (Days 01–10 Verified)
 
 **Project:** R OS — Security-First Independent Agentic Microkernel Operating System  
-**Milestones Completed:** E01 (Boot, Exceptions, Timer & Repeatable 10-Boot Benchmark) + E02 (Memory, EL0 Isolation, Threads, Preemptive Scheduling & Typed IPC)  
+**Milestones Completed:** E01 (Boot, Exceptions, Timer, 10-Boot Benchmark & Failure Hardening) + E02 (Memory, EL0 Isolation, Threads, Preemptive Scheduling & Typed IPC)  
 **Host OS:** Windows 10/11 (native PowerShell, LLVM/Clang 23.1.7, LLD 23.1.7, QEMU 11.2.0 — no WSL/Linux required)  
 **Target:** `aarch64-none-elf` on QEMU `virt` (`gic-version=2`, `cortex-a57`, 1 CPU, 512 MiB RAM, PL011 UART0 `@ 0x09000000`)  
-**Status:** **Days 01–09 Verified** (latest tag `day09-baseline`)
+**Status:** **Days 01–10 Verified** (latest tag `day10-baseline`)
 
 ---
 
@@ -22,6 +22,7 @@
 | **07** | E02 — Deterministic CPU Scheduling | `day07-baseline` | 10 ms preemptive Round-Robin, idle thread, policy gate, telemetry ring, T1/T2/T3 5-run CSV benchmark | [Day 07 Report](./docs/day07-scheduler-report.md) · [Trace](./logs/day07_scheduler_trace.log) · [CSV](./logs/day07_baseline_results.csv) |
 | **08** | E02 — Typed IPC Endpoints | `day08-baseline` | Versioned RPC, handles/rights, 16-slot queue, deadlines, cancel/close, `22/22` tests, `5×1,000` (`p50=30–32 us`) | [IPC Spec](./docs/ipc_interface.md) · [Day 08 Report](./docs/day08-ipc-report.md) · [Func CSV](./logs/day08_ipc_functional_tests.csv) · [Bench CSV](./logs/day08_ipc_benchmark.csv) |
 | **09** | E01 — Repeatable Boot Benchmark | `day09-baseline` | Frozen `9971235` image (`10/10` cold boots, `min=3066.3`, `median=3293.9`, `worst=3490.4 ms`), SHA-256 unchanged | [Day 09 Report](./results/day09_boot_benchmark/benchmark_report.md) · [CSV](./results/day09_boot_benchmark/boot_runs.csv) · [Logs](./results/day09_boot_benchmark/logs/) |
+| **10** | E01 — Boot & Failure Hardening | `day10-baseline` | Structured `FAULT_EVENT`, test-only `-FaultCase F01..F04`, `15/15` runs (`F-05` `NOT IMPLEMENTED`), clean normal ELF | [Day 10 Report](./docs/day10-failure-hardening-report.md) · [Logs](./logs/day10/) · [Hashes](./logs/day10/hashes.txt) |
 
 ---
 
@@ -60,9 +61,9 @@ llvm-nm -n .\build\ros.elf
 llvm-objdump -d .\build\ros.elf
 ```
 
-- **Verified build:** 39 source files compiled with `-O2 -Wall -Wextra -Werror` (**0 warnings, 0 errors**).
+- **Verified build:** 40 source files compiled with `-O2 -Wall -Wextra -Werror` (**0 warnings, 0 errors**).
 - **Load address note:** QEMU `11.2.0` (`-machine virt`) reserves `0x40000000–0x40100000` for its generated DTB, so [arch/arm64/linker.ld](./arch/arm64/linker.ld) links `R-OS` at **`0x40200000`** (`0x40200000–0x40277000`).
-- **Verified `build/ros.elf` (`day08-baseline`):** `160,224` bytes | SHA-256: `DF86343FFBF306302EC8532BD83D0C8C96DDF283EC67DFF023F8BDCF70569838`.
+- **Verified normal `build/ros.elf` (`day10-baseline`):** `160,368` bytes | SHA-256: `F0AF89FBCE7F9DDDC1E2DC272258925BE8A9561200814C21C26B009BEE884114` (`-FaultCase NONE`, zero test hooks compiled in).
 
 ---
 
