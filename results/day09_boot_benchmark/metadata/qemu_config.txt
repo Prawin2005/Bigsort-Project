@@ -1,0 +1,15 @@
+﻿=== R OS Day 09 Frozen QEMU Configuration ===
+QEMU Executable   : C:\Program Files\qemu\qemu-system-aarch64.exe
+QEMU Version      : QEMU emulator version 11.2.0 (v11.2.0-12142-g6a538989ad)
+Machine           : virt,gic-version=2
+CPU / SMP         : cortex-a57 / 1 core
+RAM               : 512M
+Acceleration      : tcg
+Display / Monitor : none / none
+Serial Capture    : file:results/day09_boot_benchmark/logs/boot_XX.log
+Other Devices     : -no-reboot -device loader,file=build/ros.elf,cpu-num=0
+Launch Command    : & "C:\Program Files\qemu\qemu-system-aarch64.exe" -machine virt,gic-version=2 -cpu cortex-a57 -smp 1 -m 512M -accel tcg -display none -monitor none -serial file:results/day09_boot_benchmark/logs/boot_XX.log -no-reboot -device loader,file=build/ros.elf,cpu-num=0
+Completion Marker : [R-OS][KERNEL] Microkernel memory, isolation, thread, scheduler, IPC, exception, and timer subsystems ready
+Timeout           : 20000 ms
+Timing Method     : Host monotonic Stopwatch from Process launch until marker seen (poll=25ms; includes <=25ms serial-detection overhead)
+Cold-Boot Method  : Fresh qemu-system-aarch64 process per run; previous exit verified before next launch

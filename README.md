@@ -1,10 +1,10 @@
-# R OS — Independent ARM64 Microkernel (Days 01–08 Verified)
+# R OS — Independent ARM64 Microkernel (Days 01–09 Verified)
 
 **Project:** R OS — Security-First Independent Agentic Microkernel Operating System  
-**Milestones Completed:** E01 (Boot, Exceptions & Timer) + E02 (Memory, EL0 Isolation, Threads, Preemptive Scheduling & Typed IPC)  
+**Milestones Completed:** E01 (Boot, Exceptions, Timer & Repeatable 10-Boot Benchmark) + E02 (Memory, EL0 Isolation, Threads, Preemptive Scheduling & Typed IPC)  
 **Host OS:** Windows 10/11 (native PowerShell, LLVM/Clang 23.1.7, LLD 23.1.7, QEMU 11.2.0 — no WSL/Linux required)  
 **Target:** `aarch64-none-elf` on QEMU `virt` (`gic-version=2`, `cortex-a57`, 1 CPU, 512 MiB RAM, PL011 UART0 `@ 0x09000000`)  
-**Status:** **Days 01–08 Verified** (latest tag `day08-baseline`)
+**Status:** **Days 01–09 Verified** (latest tag `day09-baseline`)
 
 ---
 
@@ -21,6 +21,7 @@
 | **Audit** | E02 — Hardening & Full Audit | `day01-06-hardened` | Active `.exc_stack` (`EL0 trap`, `IRQ`, `Sync`), 10 edge-case hardening fixes, 10/10 integrated cold boots, SHA-256 | [Consolidated Audit](./docs/day01-06-audit.md) · [Versions](./docs/tool-versions.txt) |
 | **07** | E02 — Deterministic CPU Scheduling | `day07-baseline` | 10 ms preemptive Round-Robin, idle thread, policy gate, telemetry ring, T1/T2/T3 5-run CSV benchmark | [Day 07 Report](./docs/day07-scheduler-report.md) · [Trace](./logs/day07_scheduler_trace.log) · [CSV](./logs/day07_baseline_results.csv) |
 | **08** | E02 — Typed IPC Endpoints | `day08-baseline` | Versioned RPC, handles/rights, 16-slot queue, deadlines, cancel/close, `22/22` tests, `5×1,000` (`p50=30–32 us`) | [IPC Spec](./docs/ipc_interface.md) · [Day 08 Report](./docs/day08-ipc-report.md) · [Func CSV](./logs/day08_ipc_functional_tests.csv) · [Bench CSV](./logs/day08_ipc_benchmark.csv) |
+| **09** | E01 — Repeatable Boot Benchmark | `day09-baseline` | Frozen `9971235` image (`10/10` cold boots, `min=3066.3`, `median=3293.9`, `worst=3490.4 ms`), SHA-256 unchanged | [Day 09 Report](./results/day09_boot_benchmark/benchmark_report.md) · [CSV](./results/day09_boot_benchmark/boot_runs.csv) · [Logs](./results/day09_boot_benchmark/logs/) |
 
 ---
 

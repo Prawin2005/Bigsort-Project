@@ -1,0 +1,344 @@
+
+[R-OS][BOOT] Entry reached
+[R-OS][BOOT] Stack initialized
+[R-OS][BOOT] BSS initialized
+[R-OS][BOOT] Serial console initialized
+[R-OS][BOOT] Handoff to kernel startup
+[R-OS][KERNEL] Kernel startup reached
+[R-OS][KERNEL] ARM64 execution confirmed
+[R-OS][KERNEL] Current EL: 1 (CurrentEL=0x4)
+[R-OS] Exception vector initialization
+[R-OS] VBAR_EL1 configured: 0x4020D800
+[R-OS] Exception vectors installed
+[R-OS][MEM] Memory initialization started
+[R-OS][MEM] RAM base identified: 0x40000000
+[R-OS][MEM] RAM size identified: 512 MB (0x20000000)
+[R-OS][MEM] DTB header detected at 0x40000000 (totalsize=1048576 bytes)
+[R-OS][MEM] Device tree reserved
+[R-OS][MEM] Kernel region reserved
+[R-OS][MEM] Boot stack reserved
+[R-OS][MEM] Exception stack reserved
+[R-OS][MEM] Page table region reserved
+[R-OS][MEM] Reserved regions registered
+[R-OS][MEM] Memory map initialized
+[R-OS][MEM] --- Physical Memory Map ---
+[R-OS][MEM]   0x40000000 - 0x60000000 | AVAILABLE | System RAM (QEMU virt)
+[R-OS][MEM]   0x40000000 - 0x40100000 | BOOT | Device Tree Blob (DTB)
+[R-OS][MEM]   0x40200000 - 0x40223000 | KERNEL | Kernel image (.text/.rodata/.data/.bss)
+[R-OS][MEM]   0x40223000 - 0x40263000 | BOOT | Boot/Kernel stack
+[R-OS][MEM]   0x40263000 - 0x40273000 | RESERVED | Exception stack
+[R-OS][MEM]   0x40273000 - 0x40277000 | RESERVED | Page tables
+[R-OS][MEM]   0x8000000 - 0x8020000 | DEVICE | GICv2 MMIO
+[R-OS][MEM]   0x9000000 - 0x9001000 | DEVICE | PL011 UART0 MMIO
+[R-OS][MEM] ---------------------------
+[R-OS][ALLOC] Page allocator initialized
+[R-OS][ALLOC] Total pages: 131072 | Reserved: 375 | Free pages: 130697
+[R-OS][PAGING] Initializing 4 KB granule identity mappings
+[R-OS][PAGING] Kernel mappings initialized (L1=0x40273000)
+[R-OS][PAGING] MMIO mapped as Device-nGnRnE; RAM mapped as Normal WB-WA
+[R-OS][PAGING] MMU enabled (SCTLR_EL1=0xC5183D)
+[R-OS][TEST] Allocation test started
+[R-OS][TEST] A: Initial free pages = 130697 (reserved = 375)
+[R-OS][ALLOC] Page allocated: 0x40100000
+[R-OS][ALLOC] Page allocated: 0x40101000
+[R-OS][ALLOC] Page allocated: 0x40102000
+[R-OS][ALLOC] Page allocated: 0x40103000
+[R-OS][ALLOC] Page allocated: 0x40104000
+[R-OS][TEST] Allocation successful
+[R-OS][TEST] Release successful (free=130697)
+[R-OS][TEST] Reallocation successful (0x40100000)
+[R-OS][TEST] F: unaligned=UNALIGNED low=OUT_OF_RANGE high=OUT_OF_RANGE dtb=RESERVED kernel=RESERVED double=DOUBLE_FREE
+[R-OS][TEST] Invalid release rejected
+[R-OS][TEST] Memory exhaustion test started
+[R-OS][ALLOC] Page allocation successful: 0x40100000
+[R-OS][ALLOC] Page allocation successful: 0x40101000
+[R-OS][ALLOC] Page allocation successful: 0x40102000
+[R-OS][ALLOC] No free pages available (allocated 130697 pages, first=0x40100000, last=0x5FFFF000)
+[R-OS][TEST] Exhaustion handled correctly
+[R-OS][ALLOC] Page allocator initialized
+[R-OS][ALLOC] Total pages: 131072 | Reserved: 375 | Free pages: 130697
+[R-OS][MEM] Memory tests completed (ALL PASS, MMU active)
+[R-OS][MM] Address space initialization
+[R-OS][TEST] Address space lifecycle & cleanup: PASS
+[R-OS][AS] Creating Process A
+[R-OS][AS] Process A page table created (L1=0x40100000, ASID=3)
+[R-OS][AS] Process A mappings initialized (data_pa=0x40104000)
+[R-OS][AS] Creating Process B
+[R-OS][AS] Process B page table created (L1=0x40108000, ASID=4)
+[R-OS][AS] Process B mappings initialized (data_pa=0x4010C000)
+[R-OS] Exception stack active on EL0 trap (tf=0x40272EF0, orig_sp=0x40262EA0)
+[R-OS][TEST] Process A normal access: PASS
+[R-OS][TEST] Process B normal access: PASS
+[R-OS][FAULT] Memory access violation
+[R-OS][FAULT] Process: A
+[R-OS][FAULT] Type: Data abort (lower EL) (EC=0x24, ESR_EL1=0x9200000E)
+[R-OS][FAULT] Unauthorized address: 0x4010C000
+[R-OS][FAULT] Process execution stopped
+[R-OS][TEST] Process A -> Process B: DENIED
+[R-OS][FAULT] Memory access violation
+[R-OS][FAULT] Process: B
+[R-OS][FAULT] Type: Data abort (lower EL) (EC=0x24, ESR_EL1=0x9200004E)
+[R-OS][FAULT] Unauthorized address: 0x40104000
+[R-OS][FAULT] Process execution stopped
+[R-OS][TEST] Process B -> Process A: DENIED
+[R-OS][FAULT] Memory access violation
+[R-OS][FAULT] Process: A
+[R-OS][FAULT] Type: Data abort (lower EL) (EC=0x24, ESR_EL1=0x9200004E)
+[R-OS][FAULT] Unauthorized address: 0x40200000
+[R-OS][FAULT] Process execution stopped
+[R-OS][TEST] Kernel memory protection: PASS
+[R-OS][FAULT] Memory access violation
+[R-OS][FAULT] Process: A
+[R-OS][FAULT] Type: Instruction abort (lower EL) (EC=0x20, ESR_EL1=0x8200000F)
+[R-OS][FAULT] Unauthorized address: 0x500000
+[R-OS][FAULT] Process execution stopped
+[R-OS][TEST] Execute protection: PASS
+[R-OS][AS] Address-space switching: PASS
+[R-OS][FAULT] Memory access violation
+[R-OS][FAULT] Process: A
+[R-OS][FAULT] Type: Data abort (lower EL) (EC=0x24, ESR_EL1=0x9200004F)
+[R-OS][FAULT] Unauthorized address: 0x400000
+[R-OS][FAULT] Process execution stopped
+[R-OS][TEST] User code read-only protection: PASS
+[R-OS][TEST] Hardware descriptor permissions: PASS
+[R-OS][AS] Process cleanup reclaimed all pages (free=130697)
+[R-OS][TEST] User memory isolation verified
+[R-OS][SCHED] Scheduler initialized
+[R-OS][THREAD] Creating Thread A (id=1, sp=0x40100FA0)
+[R-OS][THREAD] Thread A state: NEW -> READY
+[R-OS][THREAD] Creating Thread B (id=2, sp=0x40101FA0)
+[R-OS][THREAD] Thread B state: NEW -> READY
+[R-OS][THREAD] Creating Test thread (id=3, sp=0x40102FA0)
+[R-OS][THREAD] Test thread state: NEW -> READY
+[R-OS][CTX] Restoring Thread A context
+[R-OS][SCHED] Thread A: READY -> RUNNING
+[R-OS][THREAD] Thread A executing
+[R-OS][THREAD] Thread A yielding
+[R-OS][SCHED] Thread A: RUNNING -> READY
+[R-OS][CTX] Saving Thread A context
+[R-OS][CTX] Restoring Thread B context
+[R-OS][SCHED] Thread B: READY -> RUNNING
+[R-OS][THREAD] Thread B executing
+[R-OS][THREAD] Thread B yielding
+[R-OS][SCHED] Thread B: RUNNING -> READY
+[R-OS][CTX] Saving Thread B context
+[R-OS][CTX] Restoring Test thread context
+[R-OS][SCHED] Test thread: READY -> RUNNING
+[R-OS][THREAD] Test thread started
+[R-OS][THREAD] Test thread completed
+[R-OS][THREAD] Test thread exiting
+[R-OS][THREAD] Test thread state: RUNNING -> TERMINATED
+[R-OS][CTX] Restoring Thread A context
+[R-OS][SCHED] Thread A: READY -> RUNNING
+[R-OS][THREAD] Thread A executing
+[R-OS][THREAD] Thread A yielding
+[R-OS][SCHED] Thread A: RUNNING -> READY
+[R-OS][CTX] Saving Thread A context
+[R-OS][CTX] Restoring Thread B context
+[R-OS][SCHED] Thread B: READY -> RUNNING
+[R-OS][THREAD] Thread B executing
+[R-OS][THREAD] Thread B yielding
+[R-OS][SCHED] Thread B: RUNNING -> READY
+[R-OS][CTX] Saving Thread B context
+[R-OS][CTX] Restoring Thread A context
+[R-OS][SCHED] Thread A: READY -> RUNNING
+[R-OS][SCHED] Thread A: RUNNING -> BLOCKED
+[R-OS][CTX] Saving Thread A context
+[R-OS][CTX] Restoring Thread B context
+[R-OS][SCHED] Thread B: READY -> RUNNING
+[R-OS][THREAD] Thread B executing while Thread A is blocked
+[R-OS][THREAD] Thread B yielding
+[R-OS][SCHED] Thread B: RUNNING -> READY
+[R-OS][THREAD] Thread B waking Thread A
+[R-OS][THREAD] Wake Thread A
+[R-OS][SCHED] Thread A: BLOCKED -> READY
+[R-OS][THREAD] Thread B yielding
+[R-OS][SCHED] Thread B: RUNNING -> READY
+[R-OS][CTX] Saving Thread B context
+[R-OS][CTX] Restoring Thread A context
+[R-OS][SCHED] Thread A: READY -> RUNNING
+[R-OS][THREAD] Thread A resumed after wake
+[R-OS][THREAD] Thread A exiting
+[R-OS][THREAD] Thread A state: RUNNING -> TERMINATED
+[R-OS][CTX] Restoring Thread B context
+[R-OS][SCHED] Thread B: READY -> RUNNING
+[R-OS][THREAD] Thread B exiting
+[R-OS][THREAD] Thread B state: RUNNING -> TERMINATED
+[R-OS][SCHED] Ready queue empty; returning to kernel bootstrap
+[R-OS][SCHED] Execution trace: ABCABABBAB (switches=10)
+[R-OS][TEST] Thread yield: PASS
+[R-OS][TEST] Context save: PASS
+[R-OS][TEST] Context restore: PASS
+[R-OS][TEST] Thread block: PASS
+[R-OS][TEST] Thread wake: PASS
+[R-OS][TEST] Thread exit: PASS
+[R-OS][TEST] Invalid state transitions rejected: PASS
+[R-OS][SCHED] Deferred reclamation freed all thread stacks (free=130697)
+[R-OS][SCHED] Thread lifecycle tests verified
+[R-OS][D07] Deterministic preemptive CPU scheduler suite started
+[R-OS][D07][TEST] Scheduler init, FIFO queue, remove, idle & hint gate: PASS
+[R-OS] GIC initialization started
+[R-OS] GIC distributor initialized
+[R-OS] CPU interface initialized
+[R-OS] Virtual timer PPI enabled
+[R-OS] GIC initialization completed
+[R-OS][D07] Timer quantum configured: 625000 ticks (10 ms @ 62500000 Hz)
+[R-OS][D07] Calibrated CPU spin loop: 132030 iters/ms
+[R-OS][D07][IDLE] idle_ticks=2 free=130697
+[R-OS][D07][TEST] Dedicated idle thread & timed wake: PASS
+[R-OS][D07][PREEMPT] preemptions=4 switches=7 reg_mismatches=0 free=130697
+[R-OS][D07][TEST] Timer preemption & full register preservation: PASS
+[R-OS][D07] Starting 5 repeatable Round-Robin benchmark runs (quantum=10 ms)
+---DAY07_CSV_BEGIN---
+run_id,thread_id,workload_type,first_response_us,cpu_runtime_us,waiting_time_us,preemptions,context_switches,status
+1,10,INTERACTIVE,92,17391,11087,0,2,PASS
+1,11,CPU_BOUND,9223,38381,51784,3,4,PASS
+1,12,BACKGROUND,19445,34045,50391,2,3,PASS
+2,13,INTERACTIVE,45,15947,11023,0,2,PASS
+2,14,CPU_BOUND,7931,35275,44920,3,4,PASS
+2,15,BACKGROUND,18490,28903,48477,2,3,PASS
+3,16,INTERACTIVE,23,11662,11040,0,2,PASS
+3,17,CPU_BOUND,5869,27257,33586,2,3,PASS
+3,18,BACKGROUND,17549,21872,33577,1,2,PASS
+4,19,INTERACTIVE,24,14361,11989,0,2,PASS
+4,20,CPU_BOUND,5753,32000,39178,3,4,PASS
+4,21,BACKGROUND,16008,24770,46267,2,3,PASS
+5,22,INTERACTIVE,29,14781,10966,0,2,PASS
+5,23,CPU_BOUND,7164,33445,36222,2,3,PASS
+5,24,BACKGROUND,19185,28319,48286,2,3,PASS
+---DAY07_CSV_END---
+[R-OS][TRACE] Compact scheduler trace (21/21 entries):
+[R-OS][TRACE]   t=16us ev=READY tid=22 qlen=1
+[R-OS][TRACE]   t=26us ev=READY tid=23 qlen=2
+[R-OS][TRACE]   t=29us ev=READY tid=24 qlen=3
+[R-OS][TRACE]   t=46us ev=SELECT tid=22 qlen=2
+[R-OS][TRACE]   t=7180us ev=BLOCK tid=22 qlen=2
+[R-OS][TRACE]   t=7190us ev=SELECT tid=23 qlen=1
+[R-OS][TRACE]   t=19214us ev=WAKE tid=22 qlen=2
+[R-OS][TRACE]   t=19214us ev=PREEMPT tid=23 qlen=2
+[R-OS][TRACE]   t=19214us ev=SELECT tid=24 qlen=2
+[R-OS][TRACE]   t=30151us ev=PREEMPT tid=24 qlen=2
+[R-OS][TRACE]   t=30151us ev=SELECT tid=22 qlen=2
+[R-OS][TRACE]   t=37803us ev=EXIT tid=22 qlen=2
+[R-OS][TRACE]   t=37809us ev=SELECT tid=23 qlen=1
+[R-OS][TRACE]   t=49246us ev=PREEMPT tid=23 qlen=1
+[R-OS][TRACE]   t=49246us ev=SELECT tid=24 qlen=1
+[R-OS][TRACE]   t=59709us ev=PREEMPT tid=24 qlen=1
+[R-OS][TRACE]   t=59709us ev=SELECT tid=23 qlen=1
+[R-OS][TRACE]   t=69706us ev=EXIT tid=23 qlen=1
+[R-OS][TRACE]   t=69715us ev=SELECT tid=24 qlen=0
+[R-OS][TRACE]   t=76648us ev=EXIT tid=24 qlen=0
+[R-OS][TRACE]   t=76656us ev=SELECT tid=0 qlen=0
+[R-OS][D07][TEST] 5-run workload benchmark & T2 preemption: PASS
+[R-OS][D07] Deterministic CPU scheduler verified (free=130697)
+[R-OS][IPC] Typed IPC endpoints suite started
+[R-OS] GIC initialization started
+[R-OS] GIC distributor initialized
+[R-OS] CPU interface initialized
+[R-OS] Virtual timer PPI enabled
+[R-OS] GIC initialization completed
+[IPC] endpoint_created id=1
+[IPC] send_rejected reason=PERMISSION_DENIED
+[IPC] client_send request_id=1001 size=8
+[IPC] client_receive request_id=1001 result=30
+[IPC] round_trip_us=1766
+[IPC] receive_timeout endpoint=1
+[IPC] operation_cancelled request_id=5005
+[R-OS][IPC] 3-thread concurrency test (Client A/B + Server, 40 txns): PASS
+[R-OS][IPC] Memory-isolation buffer validation (EL0/bounds/cross-proc): PASS
+---DAY08_BENCH_CSV_BEGIN---
+record_type,run_id,payload_bytes,min_us,p50_us,p95_us,max_us,ok_count,fail_count,context_switches,max_queue_depth
+SUMMARY,1,8,14,17,19,257,1000,0,2003,16
+SUMMARY,2,8,17,17,29,280,1000,0,2003,16
+SUMMARY,3,8,14,14,14,60,1000,0,2003,16
+SUMMARY,4,8,14,14,15,169,1000,0,2003,16
+SUMMARY,5,8,14,14,21,189,1000,0,2003,16
+SUMMARY,1,256,23,23,32,314,100,0,203,16
+SUMMARY,2,256,23,23,28,52,100,0,203,16
+SUMMARY,3,256,22,23,38,76,100,0,203,16
+SUMMARY,4,256,22,23,34,97,100,0,203,16
+SUMMARY,5,256,23,23,27,112,100,0,203,16
+---DAY08_BENCH_RAW_BEGIN---
+run_id,transaction_id,payload_bytes,round_trip_us,status,context_switches,queue_depth
+1,0,8,221,OK,2,1
+1,100,8,19,OK,2,1
+1,200,8,14,OK,2,1
+1,300,8,14,OK,2,1
+2,0,8,42,OK,2,1
+2,100,8,17,OK,2,1
+2,200,8,17,OK,2,1
+2,300,8,17,OK,2,1
+3,0,8,52,OK,2,1
+3,100,8,14,OK,2,1
+3,200,8,14,OK,2,1
+3,300,8,14,OK,2,1
+4,0,8,40,OK,2,1
+4,100,8,14,OK,2,1
+4,200,8,14,OK,2,1
+4,300,8,14,OK,2,1
+5,0,8,70,OK,2,1
+5,100,8,14,OK,2,1
+5,200,8,14,OK,2,1
+5,300,8,14,OK,2,1
+---DAY08_BENCH_CSV_END---
+---DAY08_FUNC_CSV_BEGIN---
+test_id,test_case,result
+IPC-01,Create endpoint,PASS
+IPC-02,Valid client sends request,PASS
+IPC-03,Server receives request,PASS
+IPC-04,Server replies,PASS
+IPC-05,Request ID validation,PASS
+IPC-06,Payload at 256-byte limit,PASS
+IPC-07,Payload exceeds limit,PASS
+IPC-08,Unsupported version,PASS
+IPC-09,Unknown message type,PASS
+IPC-10,Unauthorized sender,PASS
+IPC-11,Unauthorized receiver,PASS
+IPC-12,Queue full,PASS
+IPC-13,Queue empty,PASS
+IPC-14,Request exceeds deadline,PASS
+IPC-15,Cancel pending request,PASS
+IPC-16,Endpoint closes during wait,PASS
+IPC-17,Wrong response request ID,PASS
+IPC-18,Repeated transactions,PASS
+IPC-19,Client/server block and wake,PASS
+IPC-20,Message arrival races timeout,PASS
+IPC-ISO,EL0 buffer and cross-process validation,PASS
+IPC-CONC,3-thread Client A/B and Server concurrency,PASS
+---DAY08_FUNC_CSV_END---
+[R-OS][IPC] Typed IPC endpoints verified (20/20 + isolation + concurrency + 5x1000 bench, free=130697)
+[R-OS] Generic Timer initialization
+[R-OS] Timer frequency detected: 62500000 Hz
+[R-OS] Timer interval configured: 62500000 ticks (1 s)
+[R-OS] Virtual Timer enabled
+[R-OS] IRQ enabled
+[R-OS] Kernel execution started
+[R-OS] Exception stack active on IRQ (tf=0x40272EF0, orig_sp=0x40262FC0)
+[R-OS] IRQ received
+[R-OS] Interrupt ID: 27
+[R-OS] Timer tick: 1
+[R-OS] Timer handler executed
+[R-OS] Timer rearmed
+[R-OS] Interrupt acknowledged
+[R-OS] Returning from IRQ
+[R-OS] Kernel execution resumed (tick=1)
+[R-OS] IRQ received
+[R-OS] Interrupt ID: 27
+[R-OS] Timer tick: 2
+[R-OS] Timer handler executed
+[R-OS] Timer rearmed
+[R-OS] Interrupt acknowledged
+[R-OS] Returning from IRQ
+[R-OS] Kernel execution resumed (tick=2)
+[R-OS] Test exception triggered
+[R-OS] Exception stack active on Sync (tf=0x40272EF0, orig_sp=0x40262FA0)
+[R-OS] Synchronous exception received
+[R-OS] ESR_EL1 captured: 0xF2000000
+[R-OS] ELR_EL1 captured: 0x402059E4
+[R-OS] SPSR_EL1 captured: 0x600003C5
+[R-OS] FAR_EL1 captured: 0x400000
+[R-OS] Exception EC: 0x3C
+[R-OS] Classification: Breakpoint
+[R-OS] Exception handled
+[R-OS] Kernel execution resumed
+[R-OS][KERNEL] Microkernel memory, isolation, thread, scheduler, IPC, exception, and timer subsystems ready

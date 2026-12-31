@@ -1,0 +1,11 @@
+﻿run_id,status,elapsed_ms,last_checkpoint,first_failure_step,qemu_exit_code,log_file,notes
+01,SUCCESS,3250.4,KERNEL_READY,NONE,,logs/boot_01.log,Marker reached; QEMU stayed running in wfi and was stopped cleanly by harness
+02,SUCCESS,3066.3,KERNEL_READY,NONE,,logs/boot_02.log,Marker reached; QEMU stayed running in wfi and was stopped cleanly by harness
+03,SUCCESS,3294.8,KERNEL_READY,NONE,,logs/boot_03.log,Marker reached; QEMU stayed running in wfi and was stopped cleanly by harness
+04,SUCCESS,3326.9,KERNEL_READY,NONE,,logs/boot_04.log,Marker reached; QEMU stayed running in wfi and was stopped cleanly by harness
+05,SUCCESS,3109.5,KERNEL_READY,NONE,,logs/boot_05.log,Marker reached; QEMU stayed running in wfi and was stopped cleanly by harness
+06,SUCCESS,3292.9,KERNEL_READY,NONE,,logs/boot_06.log,Marker reached; QEMU stayed running in wfi and was stopped cleanly by harness
+07,SUCCESS,3490.4,KERNEL_READY,NONE,,logs/boot_07.log,Marker reached; QEMU stayed running in wfi and was stopped cleanly by harness
+08,SUCCESS,3320.4,KERNEL_READY,NONE,,logs/boot_08.log,Marker reached; QEMU stayed running in wfi and was stopped cleanly by harness
+09,SUCCESS,3186.1,KERNEL_READY,NONE,,logs/boot_09.log,Marker reached; QEMU stayed running in wfi and was stopped cleanly by harness
+10,SUCCESS,3383.4,KERNEL_READY,NONE,,logs/boot_10.log,Marker reached; QEMU stayed running in wfi and was stopped cleanly by harness

@@ -1,0 +1,63 @@
+﻿=== R OS Day 09 Build & Source Metadata ===
+Timestamp (UTC) : 2026-12-31T07:01:35Z
+Branch          : main
+Source Commit   : 99712350bea6ad82e842020207035131934f8af3
+Build Command   : powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
+Build Exit Code : 0
+Image Path      : build/ros.elf
+Image Size      : 160224 bytes
+Image SHA-256   : DF86343FFBF306302EC8532BD83D0C8C96DDF283EC67DFF023F8BDCF70569838
+
+--- Toolchain Versions ---
+clang version 23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e)
+Target: x86_64-pc-windows-msvc
+Thread model: posix
+InstalledDir: C:\Program Files\LLVM\bin
+Build config: +alloc:rpmalloc
+LLD 23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e) (compatible with GNU linkers)
+QEMU emulator version 11.2.0 (v11.2.0-12142-g6a538989ad)
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+git version 2.49.0.windows.1
+
+--- Build Output ---
+[BUILD] boot/entry.S
+[BUILD] kernel/core/boot.c
+[BUILD] kernel/core/main.c
+[BUILD] kernel/scheduler.c
+[BUILD] kernel/scheduler_policy.c
+[BUILD] kernel/scheduler_telemetry.c
+[BUILD] kernel/ipc/ipc_queue.c
+[BUILD] kernel/ipc/ipc_message.c
+[BUILD] kernel/ipc/ipc_permission.c
+[BUILD] kernel/ipc/ipc_timeout.c
+[BUILD] kernel/ipc/ipc_endpoint.c
+[BUILD] kernel/ipc/ipc_request_reply.c
+[BUILD] drivers/uart/uart.c
+[BUILD] kernel/arch/arm64/vectors.S
+[BUILD] kernel/arch/arm64/user_mode.S
+[BUILD] kernel/arch/arm64/exception.c
+[BUILD] kernel/arch/arm64/gic.c
+[BUILD] kernel/arch/arm64/timer.c
+[BUILD] kernel/arch/arm64/interrupt.c
+[BUILD] arch/arm64/context_switch.S
+[BUILD] arch/arm64/thread_entry.S
+[BUILD] memory/memory_map.c
+[BUILD] memory/page_allocator.c
+[BUILD] memory/paging.c
+[BUILD] memory/page_table.c
+[BUILD] memory/address_space.c
+[BUILD] memory/virtual_memory.c
+[BUILD] memory/memory_test.c
+[BUILD] thread/thread.c
+[BUILD] thread/thread_context.c
+[BUILD] thread/thread_queue.c
+[BUILD] tests/test_address_space.c
+[BUILD] tests/test_memory_permissions.c
+[BUILD] tests/test_process_isolation.c
+[BUILD] tests/test_threads.c
+[BUILD] tests/scheduler_test.c
+[BUILD] tests/preemption_test.c
+[BUILD] tests/workload_test.c
+[BUILD] tests/test_ipc.c
+[LINK] Creating R OS ELF image
+[SUCCESS] R OS ELF image created
